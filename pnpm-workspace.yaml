@@ -57,8 +57,8 @@ catalogs:
     "@iconify-json/ph": ^1.2.2
     "unplugin-icons": ^24.0.0
   lib:
-    "@hokulea/core": ^0.14.0
-    "@hokulea/ember": ^0.18.1
+    "@hokulea/core": ^0.14.1
+    "@hokulea/ember": ^0.18.2
     "@theemo/ember": ^1.0.1
     "@theemo/vite": ^1.0.1
     "temporal-polyfill": ^0.2.5
