@@ -20,6 +20,7 @@ import {
   SpotifyService,
   WithSpotify
 } from '#support/spotify';
+import { WakeLockService } from '#support/wake-lock';
 
 import { Form } from '@hokulea/ember';
 
@@ -82,6 +83,7 @@ export const loadLoop = resourceFactory((loop: LoopTrackDescriptor) => {
 
 class LoopService extends Service {
   @service(SpotifyService) declare spotify: SpotifyService;
+  @service(WakeLockService) declare wakeLock: WakeLockService;
 
   @tracked latency = 250;
   @tracked playing?: LoopData;
@@ -101,26 +103,36 @@ class LoopService extends Service {
 
     this.elapsedTime = offset ? (offset < 0 ? max + offset : offset) : 0;
 
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    while (true) {
-      await this.spotify.client.play({
-        uris: [loop.track.uri],
+    // The loop is rescheduled by timers, and the Spotify web player stops
+    // output when the tab goes hidden — a screen lock would kill both. The
+    // wake lock keeps the tab visible for as long as this task runs; the
+    // finally block also covers restartable cancels and `stop()`.
+    this.wakeLock.hold();
 
-        position_ms: loop.start + this.elapsedTime // elapsed time includes the duration offset
-      });
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      while (true) {
+        await this.spotify.client.play({
+          uris: [loop.track.uri],
 
-      while (this.elapsedTime < max) {
-        max = loop.end - loop.start - this.latency;
+          position_ms: loop.start + this.elapsedTime // elapsed time includes the duration offset
+        });
 
-        const rest = max - this.elapsedTime;
-        const tick = rest <= 2000 ? rest : 1000;
+        while (this.elapsedTime < max) {
+          max = loop.end - loop.start - this.latency;
 
-        this.elapsedTime += tick;
+          const rest = max - this.elapsedTime;
+          const tick = rest <= 2000 ? rest : 1000;
 
-        await timeout(tick);
+          this.elapsedTime += tick;
+
+          await timeout(tick);
+        }
+
+        this.elapsedTime = 0;
       }
-
-      this.elapsedTime = 0;
+    } finally {
+      this.wakeLock.drop();
     }
   });
 

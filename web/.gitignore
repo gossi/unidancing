@@ -20,6 +20,7 @@ node_modules/
 /.eslintcache
 /connect.lock
 /coverage/
+/.vitest/
 /libpeerconnection.log
 /npm-debug.log*
 /testem.log

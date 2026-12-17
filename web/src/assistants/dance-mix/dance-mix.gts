@@ -25,6 +25,7 @@ import {
   WithSpotify
 } from '#support/spotify';
 import { useMachine } from '#support/statechart';
+import { WakeLockService } from '#support/wake-lock';
 
 import { Button, Form } from '@hokulea/ember';
 
@@ -171,6 +172,7 @@ interface PlaySignature {
 
 class Play extends Component<PlaySignature> {
   @polarisService(SpotifyService) declare spotify: SpotifyService;
+  @polarisService(WakeLockService) declare wakeLock: WakeLockService;
 
   @tracked counter?: number;
   @tracked declare tracks: Track[];
@@ -209,22 +211,31 @@ class Play extends Component<PlaySignature> {
 
   mix = dropTask(
     async ({ tracks, duration, pause }: { duration: number; pause: number; tracks: Track[] }) => {
-      for (const track of tracks) {
-        // start track
-        this.currentTrack = track;
-        await this.playTrackForDancing(track, duration);
+      // Track switching and the countdown run on timers, which stop when the
+      // screen locks; see WakeLockService. The finally block covers natural
+      // completion, `stop()` cancels and component destruction alike.
+      this.wakeLock.hold();
 
-        // start countdown
-        this.counter = duration;
+      try {
+        for (const track of tracks) {
+          // start track
+          this.currentTrack = track;
+          await this.playTrackForDancing(track, duration);
 
-        while (this.counter > 0) {
-          await timeout(1000);
-          this.counter--;
+          // start countdown
+          this.counter = duration;
+
+          while (this.counter > 0) {
+            await timeout(1000);
+            this.counter--;
+          }
+
+          // pause
+          void this.spotify.client.pause();
+          await timeout(pause * 1000);
         }
-
-        // pause
-        void this.spotify.client.pause();
-        await timeout(pause * 1000);
+      } finally {
+        this.wakeLock.drop();
       }
     }
   );
