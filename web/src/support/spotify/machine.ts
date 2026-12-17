@@ -18,6 +18,9 @@ export const SpotifyMachine = setup({
   // `SpotifyMachine.provide()` — the role v4's `withConfig({ services })`
   // placeholders served.
   actors: {
+    // oxlint's no-invalid-void-type flags `void` in call-expression type
+    // arguments (typescript-eslint allows it) — inline until upstream learns it
+    // eslint-disable-next-line typescript/no-invalid-void-type
     connectPlayer: fromPromise<void, { accessToken: string }>(() => Promise.resolve()),
     loadDevices: fromPromise(() => Promise.resolve()),
     autoselectDevice: fromPromise(() => Promise.resolve()),

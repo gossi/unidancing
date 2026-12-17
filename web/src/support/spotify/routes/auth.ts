@@ -1,6 +1,6 @@
-import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
+import Route from '@ember/routing/route';
 import { service as polarisService } from 'ember-polaris-service';
 
 import { clearAuthAttempt, loadAuthAttempt } from '#support/auth';
@@ -8,9 +8,9 @@ import { deserialize, isSSR } from '#support/utils';
 
 import { SpotifyService } from '../service';
 
+import type { AuthAttempt } from '#support/auth';
 import type RouteInfo from '@ember/routing/route-info';
 import type RouterService from '@ember/routing/router-service';
-import type { AuthAttempt } from '#support/auth';
 
 type RouteModel = object | string | number;
 type RouteArgs = Parameters<RouterService['urlFor']>;

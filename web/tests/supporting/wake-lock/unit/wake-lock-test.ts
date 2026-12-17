@@ -1,14 +1,15 @@
 import { service } from 'ember-polaris-service';
 import { test } from 'ember-vitest';
-import sinon from 'sinon';
-import { afterEach, describe, expect } from 'vitest';
+import { afterEach, describe, expect, vi } from 'vitest';
 
 import { WakeLockService } from '#support/wake-lock';
+
+import type { Mock } from 'vitest';
 
 class FakeSentinel extends EventTarget {
   released = false;
 
-  release = sinon.stub().callsFake(() => {
+  release = vi.fn(() => {
     this.released = true;
     this.dispatchEvent(new Event('release'));
 
@@ -37,7 +38,7 @@ const defineVisibilityState = () => {
   });
 };
 
-const installWakeLock = (request: sinon.SinonStub) => {
+const installWakeLock = (request: Mock) => {
   Object.defineProperty(navigator, 'wakeLock', {
     configurable: true,
     writable: true,
@@ -53,14 +54,13 @@ describe('Support | Unit | Wake Lock', () => {
   afterEach(() => {
     uninstallWakeLock();
     Reflect.deleteProperty(document, 'visibilityState');
-    sinon.restore();
   });
 
   test('request once while held, release when the last holder drops', async ({ context }) => {
     defineVisibilityState();
 
     const sentinel = new FakeSentinel();
-    const request = sinon.stub().resolves(sentinel);
+    const request = vi.fn().mockResolvedValue(sentinel);
 
     installWakeLock(request);
 
@@ -70,16 +70,16 @@ describe('Support | Unit | Wake Lock', () => {
     wakeLock.hold();
     await settle();
 
-    expect(request.callCount).toBe(1);
-    expect(request.firstCall.firstArg).toBe('screen');
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(request.mock.calls[0]?.[0]).toBe('screen');
 
     // one holder left — the lock must stay
     wakeLock.drop();
-    expect(sentinel.release.called).toBe(false);
+    expect(sentinel.release).not.toHaveBeenCalled();
 
     // last holder gone — the lock goes with it
     wakeLock.drop();
-    expect(sentinel.release.calledOnce).toBe(true);
+    expect(sentinel.release).toHaveBeenCalledTimes(1);
     expect(sentinel.released).toBe(true);
   });
 
@@ -88,7 +88,7 @@ describe('Support | Unit | Wake Lock', () => {
 
     const first = new FakeSentinel();
     const second = new FakeSentinel();
-    const request = sinon.stub().onFirstCall().resolves(first).onSecondCall().resolves(second);
+    const request = vi.fn().mockResolvedValueOnce(first).mockResolvedValueOnce(second);
 
     installWakeLock(request);
 
@@ -97,35 +97,35 @@ describe('Support | Unit | Wake Lock', () => {
     wakeLock.hold();
     await settle();
 
-    expect(request.callCount).toBe(1);
+    expect(request).toHaveBeenCalledTimes(1);
 
     // the browser auto-releases the sentinel when the tab goes hidden
     setVisibility('hidden');
     first.dispatchEvent(new Event('release'));
     await settle();
 
-    expect(request.callCount).toBe(1);
+    expect(request).toHaveBeenCalledTimes(1);
 
     setVisibility('visible');
     await settle();
 
-    expect(request.callCount).toBe(2);
+    expect(request).toHaveBeenCalledTimes(2);
 
     // nothing to re-acquire once every holder dropped
     wakeLock.drop();
-    expect(second.release.calledOnce).toBe(true);
+    expect(second.release).toHaveBeenCalledTimes(1);
 
     setVisibility('hidden');
     setVisibility('visible');
     await settle();
 
-    expect(request.callCount).toBe(2);
+    expect(request).toHaveBeenCalledTimes(2);
   });
 
   test('no request while the page is hidden', async ({ context }) => {
     defineVisibilityState();
 
-    const request = sinon.stub().resolves(new FakeSentinel());
+    const request = vi.fn().mockResolvedValue(new FakeSentinel());
 
     installWakeLock(request);
 
@@ -136,12 +136,12 @@ describe('Support | Unit | Wake Lock', () => {
     await settle();
 
     // request() would reject while hidden — skip it instead
-    expect(request.called).toBe(false);
+    expect(request).not.toHaveBeenCalled();
 
     setVisibility('visible');
     await settle();
 
-    expect(request.calledOnce).toBe(true);
+    expect(request).toHaveBeenCalledTimes(1);
   });
 
   test('no-op on browsers without the wake lock API', async ({ context }) => {

@@ -43,10 +43,8 @@ export const ExercisesManifest = {
     './routes/exercises/details': DetailsRoute
   }),
   buildRoutes: buildRoutes(function () {
-    /* eslint-disable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
     this.route('exercises', { path: 'uebungen' }, function () {
       this.route('details', { path: '/:id' });
     });
-    /* eslint-enable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
   })
 };

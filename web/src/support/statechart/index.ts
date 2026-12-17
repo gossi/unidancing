@@ -17,8 +17,8 @@
 //   string form is normalized to `{ type, ...payload }` inside the wrapper, so
 //   templates and call sites keep the ember-statecharts contract unchanged
 
-import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
+import { tracked } from '@glimmer/tracking';
 
 import { createActor } from 'xstate';
 

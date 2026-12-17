@@ -1,3 +1,4 @@
+import HokuleaService from '@hokulea/ember/services/-hokulea';
 import IntlService from 'ember-intl/services/intl';
 import LinkManagerService from 'ember-link/services/link-manager';
 import PageTitleService from 'ember-page-title/services/page-title';
@@ -15,8 +16,6 @@ import { MovesManifest } from '#moves';
 import { SkillsManifest } from '#skills';
 import { SpotifyManifest } from '#support/spotify';
 import { TrainingManifest } from '#training';
-
-import HokuleaService from '@hokulea/ember/services/-hokulea';
 
 import Router from './router';
 import AppDataCacheService from './services/app-data-cache';
@@ -52,7 +51,10 @@ export default class App extends EmberApp {
     ...SpotifyManifest.buildRegistry(),
 
     // app shell
+    // tsgolint cannot parse .gts yet — values imported from them type as `error`
+    // eslint-disable-next-line typescript/no-unsafe-assignment
     './templates/application': ApplicationTemplate,
+    // eslint-disable-next-line typescript/no-unsafe-assignment
     './controllers/application': ApplicationController,
     './routes/application': ApplicationRoute
   };

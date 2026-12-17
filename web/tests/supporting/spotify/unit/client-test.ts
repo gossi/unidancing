@@ -1,5 +1,4 @@
-import sinon from 'sinon';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 // deep import (not the #support/spotify barrel): the barrel's component graph
 // pulls decorators that the vitest transform cannot apply
@@ -20,16 +19,21 @@ describe('Spotify | Unit | Client | machine wiring', () => {
   test('authenticate invokes services through the live instance', async () => {
     const client = new SpotifyClient();
 
-    sinon.stub(client.api, 'getMe').resolves({ id: 'tester' } as never);
+    vi.spyOn(client.api, 'getMe').mockResolvedValue({ id: 'tester' } as never);
 
-    const connectPlayer = sinon.stub(client, 'connectPlayer').resolves();
-    const getPlaybackState = sinon.stub(client.player, 'getPlaybackState').resolves(undefined);
+    const connectPlayer = vi.spyOn(client, 'connectPlayer').mockImplementation(async () => {
+      /* no SDK roundtrip */
+    });
+    const getPlaybackState = vi
+      .spyOn(client.player, 'getPlaybackState')
+      .mockResolvedValue(undefined as never);
 
     expect(await client.authenticate('token')).toBe(true);
 
     expect(client.authenticated).toBe(true);
-    expect(connectPlayer.calledOnceWith('token')).toBe(true);
-    expect(getPlaybackState.called).toBe(true);
+    expect(connectPlayer).toHaveBeenCalledTimes(1);
+    expect(connectPlayer).toHaveBeenCalledWith('token');
+    expect(getPlaybackState).toHaveBeenCalled();
   });
 
   // Regression: `ready` matched `{ authenticated: 'ready' }`, but
@@ -39,14 +43,14 @@ describe('Spotify | Unit | Client | machine wiring', () => {
   test('a selected device marks the client ready for playback', async () => {
     const client = new SpotifyClient();
 
-    sinon.stub(client.api, 'getMe').resolves({ id: 'tester' } as never);
-    sinon.stub(client.player, 'getPlaybackState').resolves(undefined);
+    vi.spyOn(client.api, 'getMe').mockResolvedValue({ id: 'tester' } as never);
+    vi.spyOn(client.player, 'getPlaybackState').mockResolvedValue(undefined as never);
 
-    const transfer = sinon.stub(client.api, 'transferMyPlayback').resolves({});
+    const transfer = vi.spyOn(client.api, 'transferMyPlayback').mockResolvedValue({} as never);
 
     // the SDK connection only counts as successful once the player reports
     // ready — the machine's `hasDevices` guard keys off exactly that
-    sinon.stub(client, 'connectPlayer').callsFake(() => {
+    vi.spyOn(client, 'connectPlayer').mockImplementation(() => {
       (client.player as unknown as { _ready?: boolean })._ready = true;
 
       return Promise.resolve();
@@ -61,6 +65,6 @@ describe('Spotify | Unit | Client | machine wiring', () => {
     await tick();
 
     expect(client.ready).toBe(true);
-    expect(transfer.calledOnce).toBe(true);
+    expect(transfer).toHaveBeenCalledTimes(1);
   });
 });

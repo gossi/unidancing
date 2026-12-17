@@ -2,8 +2,7 @@
 // auth route pull decorators that the vitest transform cannot apply)
 import { service } from 'ember-polaris-service';
 import { test } from 'ember-vitest';
-import sinon from 'sinon';
-import { describe, expect } from 'vitest';
+import { describe, expect, vi } from 'vitest';
 
 import { SpotifyService } from '../../../../src/support/spotify/service';
 import { playTrack } from '../../../../src/support/spotify/tracks';
@@ -15,16 +14,17 @@ describe('Spotify | Integration | Tracks', () => {
   test('playTrack', async ({ context }) => {
     const spotifyService = service(context, SpotifyService);
     const spotifyClient = spotifyService.client;
-    const play = sinon.stub(spotifyClient, 'play');
+    const play = vi.spyOn(spotifyClient, 'play').mockImplementation(async () => {
+      /* captured, nothing plays */
+    });
 
     await playTrack(context.owner)(RADIOACTIVE);
 
-    expect(
-      play.calledOnceWith({
-        uris: [RADIOACTIVE.uri],
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(play).toHaveBeenCalledWith({
+      uris: [RADIOACTIVE.uri],
 
-        position_ms: 0
-      })
-    ).toBe(true);
+      position_ms: 0
+    });
   });
 });

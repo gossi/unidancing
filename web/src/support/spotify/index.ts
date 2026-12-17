@@ -44,10 +44,8 @@ export const SpotifyManifest = {
     './routes/auth/spotify': SpotifyAuthRoute
   }),
   buildRoutes: buildRoutes(function () {
-    /* eslint-disable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
     this.route('auth', function () {
       this.route('spotify');
     });
-    /* eslint-enable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
   })
 };

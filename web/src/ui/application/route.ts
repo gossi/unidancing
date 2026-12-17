@@ -1,12 +1,12 @@
-import Route from '@ember/routing/route';
+import type Owner from '@ember/owner';
 import { service } from '@ember/service';
 import { isDevelopingApp, isTesting, macroCondition } from '@embroider/macros';
 
+import Route from '@ember/routing/route';
 import translationsDe from 'virtual:ember-intl/translations/de';
 
 import { isSSR } from '#support/utils';
 
-import type Owner from '@ember/owner';
 import type RouterService from '@ember/routing/router-service';
 import type { IntlService } from 'ember-intl';
 import type PageTitleService from 'ember-page-title/services/page-title';
@@ -28,7 +28,6 @@ export default class ApplicationRoute extends Route {
       !isSSR()
     ) {
       try {
-        // eslint-disable-next-line unicorn/no-global-object-property-assignment
         const _paq = (globalThis._paq = globalThis._paq ?? []);
 
         /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
@@ -41,7 +40,6 @@ export default class ApplicationRoute extends Route {
 
           const d = document,
             g = d.createElement('script'),
-            // eslint-disable-next-line unicorn/prefer-scoped-selector
             s = d.querySelector('script') as HTMLScriptElement;
 
           g.async = true;

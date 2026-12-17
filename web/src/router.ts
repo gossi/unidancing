@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-invalid-this */
 import EmberRouter from '@embroider/router';
 
 import { ArtsManifest } from '#arts';
@@ -17,9 +16,7 @@ export default class Router extends EmberRouter {
   rootURL = '/';
 }
 
-/* eslint-disable unicorn/no-top-level-side-effects */
 Router.map(function () {
-  /* eslint-disable unicorn/no-this-outside-of-class */
   SpotifyManifest.buildRoutes(this);
   AssistantsManifest.buildRoutes(this);
   CoursesManifest.buildRoutes(this);
@@ -30,6 +27,4 @@ Router.map(function () {
   GamesManifest.buildRoutes(this);
   ChoreographyManifest.buildRoutes(this);
   TrainingManifest.buildRoutes(this);
-  /* eslint-enable unicorn/no-this-outside-of-class */
 });
-/* eslint-enable unicorn/no-top-level-side-effects */

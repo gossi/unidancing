@@ -11,7 +11,7 @@
 
 /* analysis: form.gts + results.gts */
 .tabs {
-  [role="tabpanel"]:not([hidden]) {
+  [role='tabpanel']:not([hidden]) {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-container0);
