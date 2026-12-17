@@ -26,6 +26,7 @@
     "#support/statechart": "./src/support/statechart/index.ts",
     "#support/tina": "./src/support/tina/index.ts",
     "#support/utils": "./src/support/utils/index.ts",
+    "#support/wake-lock": "./src/support/wake-lock/index.ts",
     "#support/youtube": "./src/support/youtube/index.ts"
   },
   "scripts": {
