@@ -16,10 +16,11 @@ declare global {
   var EmberENV: Record<string, unknown> | undefined;
 }
 
-// eslint-disable-next-line unicorn/no-global-object-property-assignment -- this is exactly Ember's documented configuration surface
 globalThis.EmberENV = {
   ...globalThis.EmberENV,
   LOG_VERSION: false
 };
 
+// the empty export keeps this file a module, which `declare global` requires
+// oxlint-disable-next-line unicorn/require-module-specifiers
 export {};

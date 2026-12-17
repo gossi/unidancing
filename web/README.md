@@ -11,10 +11,10 @@ the generated client in `tina/__generated__/`.
 
 ## Prerequisites
 
-* [Git](https://git.com/)
-* [Node.js](https://nodejs.org/) >= 22 (see `.node-version` at the repo root)
-* [pnpm](https://pnpm.io/)
-* [Playwright chromium](https://playwright.dev/) (for the test suite — `pnpm exec playwright install chromium`)
+- [Git](https://git.com/)
+- [Node.js](https://nodejs.org/) >= 22 (see `.node-version` at the repo root)
+- [pnpm](https://pnpm.io/)
+- [Playwright chromium](https://playwright.dev/) (for the test suite — `pnpm exec playwright install chromium`)
 
 ## Running / Development
 
@@ -24,10 +24,10 @@ From the repo root (`pnpm dev` in this workspace is also wired through turbo):
 pnpm dev            # tinacms dev server + Vite dev server
 ```
 
-* Visit your app at [http://localhost:4200](http://localhost:4200).
-* Run the tests with `pnpm test:watch` (vitest UI) — tests live in `tests/`,
+- Visit your app at [http://localhost:4200](http://localhost:4200).
+- Run the tests with `pnpm test:watch` (vitest UI) — tests live in `tests/`,
   served by vitest browser mode (chromium via playwright).
-* Tina admin at [http://localhost:4001/admin](http://localhost:4001/admin).
+- Tina admin at [http://localhost:4001/admin](http://localhost:4001/admin).
 
 `pnpm start` runs only the Vite dev server. Content queries then still require
 the Tina content server — run `pnpm start:tina` separately if you start Vite on
@@ -73,7 +73,7 @@ Tests run in vitest browser mode (see `vite.config.ts` → `test`). Run
 ### Linting
 
 ```sh
-pnpm lint           # eslint, stylelint, glint
+pnpm lint           # oxlint + oxfmt (js/ts/json), eslint (gts), stylelint, glint
 pnpm lint:fix
 ```
 
@@ -85,18 +85,18 @@ remains installed only for the test runner.
 
 ## Architecture notes
 
-* **Compatless Embroider** — no `ember-cli-build.js`; the app boots through
+- **Compatless Embroider** — no `ember-cli-build.js`; the app boots through
   `app/entry.ts` and uses `ember-strict-application-resolver`
   (`app/app.ts`) with `import.meta.glob` module registration. Services that are
   looked up by string (`@service declare …`) must be registered in that
   modules map.
-* **Code splitting** — `splitAtRoutes` is compat-only. Lazy route bundles are
+- **Code splitting** — `splitAtRoutes` is compat-only. Lazy route bundles are
   declared explicitly in `app/route-splitting.ts` and consumed by
   `@embroider/router` via `window._embroiderRouteBundles_`.
-* **Server-render detection** — `isSSR()` from
+- **Server-render detection** — `isSSR()` from
   `app/domain/supporting/utils` is backed by a flag that only `app/app-ssr.ts`
   (the SSG entry) sets.
-* **Theming** — design tokens from `@unidancing/theme` are processed by
+- **Theming** — design tokens from `@unidancing/theme` are processed by
   `@theemo/vite` (see `vite.config.ts`); no custom webpack plugin anymore.
 
 ## Deploying
@@ -107,11 +107,11 @@ app routes like `/training/*`).
 
 ## Further Reading / Useful Links
 
-* [ember.js](https://emberjs.com/)
-* [Vite build tooling guide](https://guides.emberjs.com/release/build-tools/vite/)
-* [Embroider](https://github.com/embroider-build/embroider)
-* [vite-ember-ssr](https://github.com/evoactivity/vite-ember-ssr)
-* [TinaCMS](https://tinacms.org/)
-* Development Browser Extensions
-  * [ember inspector for chrome](https://chrome.google.com/webstore/detail/ember-inspector/bmdblncegkenkacieihfhpjfppoconhi)
-  * [ember inspector for firefox](https://addons.mozilla.org/en-US/firefox/addon/ember-inspector/)
+- [ember.js](https://emberjs.com/)
+- [Vite build tooling guide](https://guides.emberjs.com/release/build-tools/vite/)
+- [Embroider](https://github.com/embroider-build/embroider)
+- [vite-ember-ssr](https://github.com/evoactivity/vite-ember-ssr)
+- [TinaCMS](https://tinacms.org/)
+- Development Browser Extensions
+  - [ember inspector for chrome](https://chrome.google.com/webstore/detail/ember-inspector/bmdblncegkenkacieihfhpjfppoconhi)
+  - [ember inspector for firefox](https://addons.mozilla.org/en-US/firefox/addon/ember-inspector/)

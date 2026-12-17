@@ -40,7 +40,6 @@ export const TrainingManifest = {
     './routes/training/diagnostics/body-language': DiagnosticsBodyLanguageRoute
   }),
   buildRoutes: buildRoutes(function () {
-    /* eslint-disable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
     this.route('training', function () {
       this.route('athletic-profile', { path: '/leistungsprofil' });
       this.route('planning', function () {
@@ -55,6 +54,5 @@ export const TrainingManifest = {
         this.route('body-language');
       });
     });
-    /* eslint-enable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
   })
 };

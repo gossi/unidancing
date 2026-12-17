@@ -22,8 +22,6 @@ export const AssistantsManifest = {
     './routes/assistants': AssistantsRoute
   }),
   buildRoutes: buildRoutes(function () {
-    /* eslint-disable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
     this.route('assistants', { path: '/assistants/:assistant' });
-    /* eslint-enable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
   })
 };

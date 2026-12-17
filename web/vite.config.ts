@@ -1,8 +1,7 @@
-import { loadTranslations } from '@ember-intl/vite';
 import { ember, extensions } from '@embroider/vite';
-import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
+import { loadTranslations } from '@ember-intl/vite';
 import { babel } from '@rollup/plugin-babel';
 import { playwright } from '@vitest/browser-playwright';
 import { scopedCSS } from 'ember-scoped-css/vite';
@@ -11,6 +10,8 @@ import icons from 'unplugin-icons/vite';
 import { loadEnv } from 'vite';
 import { emberSsg } from 'vite-ember-ssr/vite-plugin';
 import { defineConfig } from 'vitest/config';
+
+import { readFile } from 'node:fs/promises';
 
 import { theemo } from '@theemo/vite';
 

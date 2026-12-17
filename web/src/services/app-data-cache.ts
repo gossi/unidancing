@@ -44,7 +44,6 @@ export default class AppDataCacheService extends Service {
       pending.delete(promise);
     };
 
-    // eslint-disable-next-line unicorn/prefer-await
     void promise.then(cleanup, cleanup);
 
     return promise;

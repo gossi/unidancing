@@ -18,8 +18,6 @@ export const GamesManifest = {
     './routes/games': GamesRoute
   }),
   buildRoutes: buildRoutes(function () {
-    /* eslint-disable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
     this.route('games', { path: '/games/:game' });
-    /* eslint-enable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
   })
 };

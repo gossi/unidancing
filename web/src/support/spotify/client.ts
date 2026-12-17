@@ -33,6 +33,9 @@ export class SpotifyClient {
         hasDevices: () => this.hasDevices()
       },
       actors: {
+        // oxlint's no-invalid-void-type flags `void` in call-expression type
+        // arguments (typescript-eslint allows it) — inline until upstream learns it
+        // eslint-disable-next-line typescript/no-invalid-void-type
         connectPlayer: fromPromise<void, { accessToken: string }>(({ input }) =>
           this.connectPlayer(input.accessToken)
         ),

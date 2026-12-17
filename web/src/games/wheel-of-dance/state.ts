@@ -9,7 +9,6 @@ export const Machine = setup({
   types: {
     context: {} as Context,
     events: {} as
-      // eslint-disable-next-line unicorn/prefer-type-literal-last
       | ({ type: 'play' } & Context)
       | { type: 'settings' }
       | { type: 'roll' }

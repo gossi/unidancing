@@ -19,10 +19,8 @@ export const ArtsManifest = {
     './routes/arts/details': DetailsRoute
   }),
   buildRoutes: buildRoutes(function () {
-    /* eslint-disable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
     this.route('arts', { path: 'kuenste' }, function () {
       this.route('details', { path: '/:id' });
     });
-    /* eslint-enable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
   })
 };

@@ -1,7 +1,6 @@
 import { service } from 'ember-polaris-service';
 import { test } from 'ember-vitest';
-import sinon from 'sinon';
-import { describe, expect } from 'vitest';
+import { describe, expect, vi } from 'vitest';
 
 import { AudioService, playSound } from '#support/audio';
 
@@ -12,9 +11,12 @@ describe('Audio | Integration | Soundboard', () => {
   test('playSound', async ({ context }) => {
     const audioService = service(context, AudioService);
 
-    const play = sinon.stub(audioService.soundboard, 'play');
+    const play = vi.spyOn(audioService.soundboard, 'play').mockImplementation(async () => {
+      /* captured, nothing sounds */
+    });
 
     await playSound(context.owner)('surprise');
-    expect(play.calledOnceWith('surprise')).toBe(true);
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(play).toHaveBeenCalledWith('surprise');
   });
 });

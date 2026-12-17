@@ -43,7 +43,6 @@ export const ChoreographyManifest = {
     './routes/choreography/routines/details': RoutinesDetailsRoute
   }),
   buildRoutes: buildRoutes(function () {
-    /* eslint-disable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
     this.route('choreography', function () {
       this.route('not-todo-list');
       this.route('unidance-writing');
@@ -58,6 +57,5 @@ export const ChoreographyManifest = {
         this.route('details', { path: '/*path' });
       });
     });
-    /* eslint-enable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
   })
 };

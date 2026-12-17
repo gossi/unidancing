@@ -22,10 +22,8 @@ export const SkillsManifest = {
     './routes/skills/details': DetailsRoute
   }),
   buildRoutes: buildRoutes(function () {
-    /* eslint-disable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
     this.route('skills', { path: 'fertigkeiten' }, function () {
       this.route('details', { path: '/:id' });
     });
-    /* eslint-enable @typescript-eslint/no-invalid-this, unicorn/no-this-outside-of-class */
   })
 };

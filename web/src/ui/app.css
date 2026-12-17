@@ -1,9 +1,8 @@
 @layer reset, tokens, foundation, layout, components, app;
 
-@import "@hokulea/core/style.css";
+@import '@hokulea/core/style.css';
 
 @import 'vis-timeline/styles/vis-timeline-graph2d.min.css' layer(components);
-
 
 /* @font-face {
   font-display: swap;
@@ -22,26 +21,25 @@
 } */
 
 :root {
-  --typo-prose-family: "Inter", system-ui, sans-serif;
-  --typo-prose-feature-settings: "case" 1, "ss03" 1, "cv05" 1, "cv07", "kern" 1;
-  --typo-heading-feature-settings: "liga" 1, "calt" 1, "cv05" 1, "kern" 1;
+  --typo-prose-family: 'Inter', system-ui, sans-serif;
+  --typo-prose-feature-settings: 'case' 1, 'ss03' 1, 'cv05' 1, 'cv07', 'kern' 1;
+  --typo-heading-feature-settings: 'liga' 1, 'calt' 1, 'cv05' 1, 'kern' 1;
   --typo-heading-tracking: -0.018em;
   --typo-heading-weight: 350;
-  --typo-display-family: "Inter Display", system-ui, sans-serif;
-  --typo-display-feature-settings: "liga" 1, "calt" 1, "salt" 1, "kern" 1;
+  --typo-display-family: 'Inter Display', system-ui, sans-serif;
+  --typo-display-feature-settings: 'liga' 1, 'calt' 1, 'salt' 1, 'kern' 1;
   --typo-display-weight: 300;
   --typo-display-tracking: -0.003em;
   --layout-page-max-content-width: 60rem;
   --inset-bottom: var(--s0); /* px for calc() later on */
 }
 
-
 /* --content-width is typed so calc() values resolve as lengths; `auto` is the
    default (expressed in the syntax grammar so the registration is valid) */
 @property --content-width {
   inherits: true;
   initial-value: auto;
-  syntax: "<length-percentage> | auto";
+  syntax: '<length-percentage> | auto';
 }
 
 body {
@@ -106,14 +104,16 @@ dialog:is([data-game], [data-assistant]) {
   color: var(--typography-main);
 
   background-color: var(--surface-popover);
-  box-shadow: 0 0 3px 3px #00000028, 0 0 6px 6px #00000026;
+  box-shadow:
+    0 0 3px 3px #00000028,
+    0 0 6px 6px #00000026;
 
-  [part="body"] {
+  [part='body'] {
     position: relative;
     padding: var(--spacing-container0);
   }
 
-  [part="close"] {
+  [part='close'] {
     position: absolute;
     top: var(--spacing-container-4);
     right: var(--spacing-container-4);
@@ -129,7 +129,10 @@ dialog:is([data-game], [data-assistant]) {
     width: calc(var(--layout-page-max-content-width) / 2 - var(--spacing-container0));
   }
 
-  body:has(dialog:is([data-game], [data-assistant])) main > :is(header, div, [part="content"]) > :is(*, section) {
+  body:has(dialog:is([data-game], [data-assistant]))
+    main
+    > :is(header, div, [part='content'])
+    > :is(*, section) {
     --content-width: calc(var(--layout-page-max-content-width) / 2 - var(--spacing-container0));
 
     grid-template-columns: initial;
@@ -147,5 +150,3 @@ kbd {
 
   background-color: var(--typography-code-background);
 }
-
-

@@ -1,7 +1,7 @@
-import { buildMacros } from '@embroider/macros/babel';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { buildMacros } from '@embroider/macros/babel';
 import { scopedCSS } from 'ember-scoped-css/babel';
 
 const __filename = fileURLToPath(import.meta.url);
