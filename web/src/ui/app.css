@@ -95,6 +95,12 @@ a {
   }
 }
 
+@media (pointer: coarse) {
+  .app-header {
+    position: static;
+  }
+}
+
 dialog:is([data-game], [data-assistant]) {
   --top: calc(var(--spacing-container0) * 2 + var(--s0) * var(--line-height));
 
