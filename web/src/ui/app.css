@@ -84,7 +84,7 @@ a {
   scroll-margin-block: calc(70px + 2ex);
 }
 
-@media (pointer: coarse) {
+/* @media (pointer: coarse) {
   html {
     block-size: auto;
   }
@@ -92,6 +92,10 @@ a {
   body {
     min-block-size: 100dvh;
   }
+} */
+
+:root {
+  overflow-anchor: none;
 }
 
 dialog:is([data-game], [data-assistant]) {
