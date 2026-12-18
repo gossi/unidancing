@@ -84,6 +84,20 @@ a {
   scroll-margin-block: calc(70px + 2ex);
 }
 
+/* @media (pointer: coarse) {
+  html {
+    block-size: auto;
+  }
+
+  body {
+    min-block-size: 100dvh;
+  }
+} */
+
+:root {
+  overflow-anchor: none;
+}
+
 dialog:is([data-game], [data-assistant]) {
   --top: calc(var(--spacing-container0) * 2 + var(--s0) * var(--line-height));
 
