@@ -84,6 +84,17 @@ a {
   scroll-margin-block: calc(70px + 2ex);
 }
 
+/* Firefox/Chrome Android snap their dynamic toolbar back in at the end of
+   a fling scroll. That resize makes the browser clamp the scroll offset, and
+   the @hokulea reset's `html:focus-within { scroll-behavior: smooth }` animates
+   that clamp, so the page looks like it snaps up. Neutralize it on touch
+   devices. Unlayered, so it beats the rule in @layer reset. */
+@media (pointer: coarse) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+}
+
 dialog:is([data-game], [data-assistant]) {
   --top: calc(var(--spacing-container0) * 2 + var(--s0) * var(--line-height));
 
