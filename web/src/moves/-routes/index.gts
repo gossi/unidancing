@@ -1,37 +1,34 @@
-import { cached } from '@glimmer/tracking';
-
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
-import { use } from 'ember-resources';
-import Task from 'ember-tasks';
+import Route from '@ember/routing/route';
+import { service } from '@ember/service';
 
 import { Page } from '@hokulea/ember';
 
 import { MoveTeaser } from '../-components';
-import { findMoves } from '../-resource';
+import { getMoves } from '../-queries';
 
-export class CourseIndexRoute extends Route<{ id: string }> {
-  @cached
-  get load() {
-    const promise = use(this, findMoves()).current;
+import type { Move } from '../domain-objects';
+import type { TOC } from '@ember/component/template-only';
+import type { Store } from '#support/content';
 
-    return Task.promise(promise);
+export default class MovesIndexRoute extends Route {
+  @service declare store: Store;
+
+  async model(): Promise<Move[]> {
+    const { content } = await this.store.request(getMoves());
+
+    return content.data;
   }
-
-  <template>
-    <Page
-      @title="Moves"
-      @description="Spezielle Auswahl von Bewegungen und Körpertechniken für Einradfahrer, die deiner Kür Charakter verleihen."
-    >
-      {{#let this.load as |r|}}
-        {{#if r.resolved}}
-          {{#each r.value as |move|}}
-            <MoveTeaser @move={{move}} />
-          {{/each}}
-        {{/if}}
-      {{/let}}
-    </Page>
-  </template>
 }
 
-export default CompatRoute(CourseIndexRoute);
+const MovesIndexTemplate: TOC<{ Args: { model: Move[] } }> = <template>
+  <Page
+    @title="Moves"
+    @description="Spezielle Auswahl von Bewegungen und Körpertechniken für Einradfahrer, die deiner Kür Charakter verleihen."
+  >
+    {{#each @model as |move|}}
+      <MoveTeaser @move={{move}} />
+    {{/each}}
+  </Page>
+</template>;
+
+export { MovesIndexTemplate };

@@ -5,9 +5,9 @@ import { VideoPlayer } from '#ui';
 import { Page } from '@hokulea/ember';
 
 import type { Course } from '..';
-import type { Maybe } from '@/tina/types';
 import type { TOC } from '@ember/component/template-only';
 import type { Exercise } from '#exercises';
+import type { Maybe } from '#support/content';
 
 export interface CourseDetailsSignature {
   Args: {
@@ -76,7 +76,7 @@ const CourseDetails: TOC<CourseDetailsSignature> = <template>
 
       <div class="units">
         {{#each lesson.exercises as |ex|}}
-          <ExerciseTeaser @exercise={{asExercise ex.data}} />
+          <ExerciseTeaser @exercise={{asExercise ex}} />
         {{/each}}
       </div>
     {{/each}}

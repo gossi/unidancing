@@ -1,36 +1,34 @@
-import { cached } from '@glimmer/tracking';
+import Route from '@ember/routing/route';
+import { service } from '@ember/service';
 
 import { pageTitle } from 'ember-page-title';
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
-import { use } from 'ember-resources';
-import Task from 'ember-tasks';
 
-import { TinaMarkdown } from '#support/tina';
+import { Markdown } from '#support/content';
 
 import { Page } from '@hokulea/ember';
 
-import { findSkill } from '../-resource';
+import { getSkill } from '../-queries';
 
-export class CourseDetailsRoute extends Route<{ id: string }> {
-  @cached
-  get load() {
-    const promise = use(this, findSkill(this.params.id)).current;
+import type { Skill } from '../domain-objects';
+import type { TOC } from '@ember/component/template-only';
+import type { Store } from '#support/content';
 
-    return Task.promise(promise);
+export default class SkillDetailsRoute extends Route {
+  @service declare store: Store;
+
+  async model({ id }: { id: string }): Promise<Skill> {
+    const { content } = await this.store.request(getSkill(id));
+
+    return content.data;
   }
-
-  <template>
-    {{#let this.load as |r|}}
-      {{#if r.resolved}}
-        {{pageTitle r.value.title}}
-
-        <Page @title={{r.value.title}}>
-          <TinaMarkdown @content={{r.value.body}} />
-        </Page>
-      {{/if}}
-    {{/let}}
-  </template>
 }
 
-export default CompatRoute(CourseDetailsRoute);
+const SkillDetailsTemplate: TOC<{ Args: { model: Skill } }> = <template>
+  {{pageTitle @model.title}}
+
+  <Page @title={{@model.title}}>
+    <Markdown @markdown={{@model.body}} />
+  </Page>
+</template>;
+
+export { SkillDetailsTemplate };

@@ -2,7 +2,7 @@ import { buildRegistry } from 'ember-strict-application-resolver/build-registry'
 
 import { buildRoutes } from '#support/routing';
 
-import { AssistantsRoute } from './routes/assistants';
+import AssistantsRoute, { AssistantsTemplate } from './routes/assistants';
 
 export type { AllAssistantParams, AssistantParams } from './assistants';
 export { ALL_ASSISTANT_PARAMS, Assistant } from './assistants';
@@ -19,7 +19,8 @@ export { buildAssistantLink } from './resources';
  */
 export const AssistantsManifest = {
   buildRegistry: buildRegistry({
-    './routes/assistants': AssistantsRoute
+    './routes/assistants': AssistantsRoute,
+    './templates/assistants': AssistantsTemplate
   }),
   buildRoutes: buildRoutes(function () {
     this.route('assistants', { path: '/assistants/:assistant' });

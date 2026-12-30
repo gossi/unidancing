@@ -20,7 +20,7 @@ export default defineConfig({
   // The presets ship ignorePatterns, but oxlint does not merge them through
   // `extends`, so the full list lives here (mirrors the ESLint ignores plus
   // the unformatted generated trees).
-  ignorePatterns: [...(config.ignorePatterns ?? []), 'public/admin', 'types', 'tina'],
+  ignorePatterns: [...(config.ignorePatterns ?? []), 'public/admin', 'types'],
 
   // Architectural boundaries run here on the `ts` files as a JS plugin
   // (https://www.jsboundaries.dev/docs/guides/oxlint-integration/); the same

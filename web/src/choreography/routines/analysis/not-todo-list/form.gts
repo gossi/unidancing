@@ -1,13 +1,14 @@
 import Component from '@glimmer/component';
 import { cached } from '@glimmer/tracking';
+import { service } from '@ember/service';
 
-import { use } from 'ember-resources';
-import Task from 'ember-tasks';
+import { getRequestState } from '@warp-drive/ember';
 
-import { findAwfulPractices } from '../../../awful-practices/resources';
+import { asAwfulPractices, getAwfulPractices } from '../../../awful-practices/-queries';
 
 import type { NotTodoListFormData } from './domain';
 import type { FormBuilder } from '@hokulea/ember';
+import type { Store } from '#support/content';
 
 interface NotTodoListFormSignature {
   Args: {
@@ -16,24 +17,28 @@ interface NotTodoListFormSignature {
 }
 
 export class NotTodeListForm extends Component<NotTodoListFormSignature> {
-  @cached
-  get load() {
-    const promise = use(this, findAwfulPractices()).current;
+  @service declare store: Store;
 
-    return Task.promise(promise);
+  @cached
+  get request() {
+    return this.store.request(getAwfulPractices());
+  }
+
+  get practices() {
+    const data = getRequestState(this.request).value?.data;
+
+    return data ? asAwfulPractices(data) : undefined;
   }
 
   <template>
     {{#let @form as |f|}}
-      {{#let this.load as |r|}}
-        {{#if r.resolved}}
-          <f.MultipleChoice @name="not-todo-list" @label="" as |c|>
-            {{#each r.value as |practice|}}
-              <c.Option @value={{practice._sys.filename}} @label={{practice.title}} />
-            {{/each}}
-          </f.MultipleChoice>
-        {{/if}}
-      {{/let}}
+      {{#if this.practices}}
+        <f.MultipleChoice @name="not-todo-list" @label="" as |c|>
+          {{#each this.practices as |practice|}}
+            <c.Option @value={{practice.id}} @label={{practice.title}} />
+          {{/each}}
+        </f.MultipleChoice>
+      {{/if}}
     {{/let}}
   </template>
 }

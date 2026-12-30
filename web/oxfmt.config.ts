@@ -9,13 +9,5 @@ import config from '@gossi/config-oxfmt';
  */
 export default defineConfig({
   ...config,
-  ignorePatterns: [
-    // Tina-managed content and translations — not machine-formatted territory
-    'content/',
-    'translations/',
-    // build output and generated code (admin bundle, tina client, vendored types)
-    'public/',
-    'tina/',
-    'types/'
-  ]
+  ignorePatterns: ['translations/', 'public/', 'types/']
 });

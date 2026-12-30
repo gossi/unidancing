@@ -1,17 +1,17 @@
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
+import Route from '@ember/routing/route';
 
-export class ChoreographyIndexRoute extends Route<object> {
-  <template>
-    <blockquote>
-      <b>Choreographie</b>
-      ist die Kunst und das Handwerk Bewegungenssequenzen zu designen. In einer
-      <i>Choreographie</i>
-      sind Bewegungsablauf, -form oder beides
-      <i>niedergeschrieben</i>.
-    </blockquote>
-  </template>
-}
+import type { TOC } from '@ember/component/template-only';
 
-// @ts-expect-error some broken upstream types here
-export default CompatRoute(ChoreographyIndexRoute);
+export default class ChoreographyIndexRoute extends Route {}
+
+const ChoreographyIndexTemplate: TOC<{ Args: Record<string, never> }> = <template>
+  <blockquote>
+    <b>Choreographie</b>
+    ist die Kunst und das Handwerk Bewegungenssequenzen zu designen. In einer
+    <i>Choreographie</i>
+    sind Bewegungsablauf, -form oder beides
+    <i>niedergeschrieben</i>.
+  </blockquote>
+</template>;
+
+export { ChoreographyIndexTemplate };

@@ -61,6 +61,16 @@ catalogs:
     "@theemo/ember": ^1.0.1
     "@theemo/vite": ^1.0.1
     "temporal-polyfill": ^0.2.5
+  data:
+    "@warp-drive/core": 5.9.1
+    "@warp-drive/ember": 5.9.1
+    "@warp-drive/json-api": 5.9.1
+    "@warp-drive/legacy": 5.9.1
+    "@warp-drive/utilities": 5.9.1
+  cms:
+    "@sveltia/cms": ^5.25.0
+    "js-yaml": ^5.6.1
+    "marked": ^18.4.4
   frontend:
     "@ember-intl/vite": ^2.0.4
     "ember-intl": ^9.1.0

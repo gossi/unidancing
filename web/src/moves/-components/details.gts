@@ -1,10 +1,11 @@
-import { TinaMarkdown } from '#support/tina';
-import { asString } from '#support/utils';
+import { uniqueId } from '@ember/helper';
+
+import { Markdown } from '#support/content';
 import { Icon, VideoPlayer } from '#ui';
 
-import { Page } from '@hokulea/ember';
+import { Card, Page } from '@hokulea/ember';
 
-import { buildMoveLink } from '../-resource';
+import { buildMoveLink } from '../-queries';
 
 import type { Move } from '..';
 import type { TOC } from '@ember/component/template-only';
@@ -20,7 +21,7 @@ const MoveDetails: TOC<MoveDetailsSignature> = <template>
     <:title><Icon @icon="move" /> {{@move.title}}</:title>
     <:description>
       {{#if @move.description}}
-        <TinaMarkdown @content={{@move.description}} />
+        <Markdown @markdown={{@move.description}} />
       {{/if}}
 
       {{#each @move.tags as |tag|}}
@@ -37,41 +38,45 @@ const MoveDetails: TOC<MoveDetailsSignature> = <template>
 
           {{#if @move.instruction}}
             <h2>Anleitung</h2>
-            <TinaMarkdown @content={{@move.instruction}} />
+            <Markdown @markdown={{@move.instruction}} />
           {{/if}}
         </section>
 
-        <aside>
-          <section>
-            {{#if @move.moves}}
-              <nav>
-                Siehe auch:
+        {{#if (or @move.moves @move.links)}}
+          <aside>
+            <Card>
+              {{#if @move.moves}}
+                {{#let (uniqueId) as |moveId|}}
+                  <nav class="flow" aria-labelledby={{moveId}}>
+                    <span id={{moveId}}>Siehe auch:</span>
 
-                <ul>
-                  {{#each @move.moves as |move|}}
-                    <li>
-                      {{#let (buildMoveLink (asString move.data._sys.filename)) as |l|}}
-                        <a href={{l.url}} {{on "click" l.transitionTo}}>
-                          <Icon @icon="exercise" />
-                          {{move.data.title}}
-                        </a>
-                      {{/let}}
-                    </li>
-                  {{/each}}
+                    <ul>
+                      {{#each @move.moves as |move|}}
+                        <li>
+                          {{#let (buildMoveLink move.id) as |l|}}
+                            <a href={{l.url}} {{on "click" l.transitionTo}}>
+                              <Icon @icon="exercise" />
+                              {{move.title}}
+                            </a>
+                          {{/let}}
+                        </li>
+                      {{/each}}
 
-                  {{#each @move.links as |see|}}
-                    <li>
-                      <a href={{see.url}} target="_blank" rel="noopener noreferrer">
-                        <Icon @icon="link" />
-                        {{if see.label see.label see.url}}
-                      </a>
-                    </li>
-                  {{/each}}
-                </ul>
-              </nav>
-            {{/if}}
-          </section>
-        </aside>
+                      {{#each @move.links as |see|}}
+                        <li>
+                          <a href={{see.url}} target="_blank" rel="noopener noreferrer">
+                            <Icon @icon="link" />
+                            {{if see.label see.label see.url}}
+                          </a>
+                        </li>
+                      {{/each}}
+                    </ul>
+                  </nav>
+                {{/let}}
+              {{/if}}
+            </Card>
+          </aside>
+        {{/if}}
       </div>
     </:content>
   </Page>
@@ -98,16 +103,17 @@ const MoveDetails: TOC<MoveDetailsSignature> = <template>
       }
 
       aside {
-        & > section {
-          padding: 1rem;
-          background: var(--card-background-color);
-          border-radius: var(--border-radius);
-          box-shadow: var(--card-box-shadow);
+        ul {
+          padding: 0;
+          list-style-type: none;
+          display: flex;
+          flex-direction: column;
+          gap: var(--spacing-container-4);
         }
 
         li a {
-          padding-left: 1.7em;
-          text-indent: -1.2em;
+          display: inline-block;
+          text-indent: 1.2em hanging;
         }
       }
     }

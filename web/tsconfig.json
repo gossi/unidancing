@@ -68,7 +68,6 @@
       // "@unidancing/utils": [
       //   "app/domain/supporting/utils"
       // ],
-      "@/tina/*": ["./tina/__generated__/*"],
       "*": ["./types/*"]
     },
     "types": [
@@ -79,5 +78,5 @@
       "ember-scoped-css/types"
     ]
   },
-  "include": ["vite.config.ts", "tina/**/*", "src/**/*", "tests/**/*", "types/**/*"]
+  "include": ["vite.config.ts", "lib/**/*", "src/**/*", "tests/**/*", "types/**/*"]
 }

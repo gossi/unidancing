@@ -1,43 +1,40 @@
 import './routines.css';
 
-import { cached } from '@glimmer/tracking';
+import Route from '@ember/routing/route';
+import { service } from '@ember/service';
 
 import { link } from 'ember-link';
 import { pageTitle } from 'ember-page-title';
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
-import { use } from 'ember-resources';
-import Task from 'ember-tasks';
 
 import { Button, Page } from '@hokulea/ember';
 
-import { findRoutines } from '../analysis/-resource';
+import { asRoutineResults, getRoutines } from '../analysis/-queries';
 import { Routines } from '../analysis/routines';
 
-export class RoutinesIndexRoute extends Route<object> {
-  @cached
-  get load() {
-    const promise = use(this, findRoutines()).current;
+import type { RoutineResult } from '../analysis/domain-objects';
+import type { TOC } from '@ember/component/template-only';
+import type { Store } from '#support/content';
 
-    return Task.promise(promise);
+export default class RoutinesIndexRoute extends Route {
+  @service declare store: Store;
+
+  async model(): Promise<RoutineResult[]> {
+    const { content } = await this.store.request(getRoutines());
+
+    return asRoutineResults(content.data);
   }
-
-  <template>
-    {{pageTitle "Küren"}}
-
-    <Page @title="Küren">
-      <p>
-        <Button @push={{link "choreography.routines.test"}}>Küranalyse starten</Button>
-      </p>
-
-      {{#let this.load as |r|}}
-        {{#if r.resolved}}
-          <Routines @routines={{r.value}} />
-        {{/if}}
-      {{/let}}
-    </Page>
-  </template>
 }
 
-// @ts-expect-error some broken upstream types here
-export default CompatRoute(RoutinesIndexRoute);
+const RoutinesIndexTemplate: TOC<{ Args: { model: RoutineResult[] } }> = <template>
+  {{pageTitle "Küren"}}
+
+  <Page @title="Küren">
+    <p>
+      <Button @push={{link "choreography.routines.test"}}>Küranalyse starten</Button>
+    </p>
+
+    <Routines @routines={{@model}} />
+  </Page>
+</template>;
+
+export { RoutinesIndexTemplate };

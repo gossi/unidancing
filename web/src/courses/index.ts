@@ -2,11 +2,11 @@ import { buildRegistry } from 'ember-strict-application-resolver/build-registry'
 
 import { buildRoutes } from '#support/routing';
 
-import DetailsRoute from './-routes/details';
-import IndexRoute from './-routes/index';
-import RootRoute from './-routes/root';
+import DetailsRoute, { CourseDetailsTemplate } from './-routes/details';
+import IndexRoute, { CoursesIndexTemplate } from './-routes/index';
+import RootRoute, { CoursesRootTemplate } from './-routes/root';
 
-export type { Course } from './-types';
+export type { Course } from './domain-objects';
 
 /**
  * @internal
@@ -14,8 +14,11 @@ export type { Course } from './-types';
 export const CoursesManifest = {
   buildRegistry: buildRegistry({
     './routes/courses': RootRoute,
+    './templates/courses': CoursesRootTemplate,
     './routes/courses/index': IndexRoute,
-    './routes/courses/details': DetailsRoute
+    './templates/courses/index': CoursesIndexTemplate,
+    './routes/courses/details': DetailsRoute,
+    './templates/courses/details': CourseDetailsTemplate
   }),
   buildRoutes: buildRoutes(function () {
     this.route('courses', function () {

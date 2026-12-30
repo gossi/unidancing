@@ -1,31 +1,29 @@
-import { cached } from '@glimmer/tracking';
+import Route from '@ember/routing/route';
+import { service } from '@ember/service';
 
 import { pageTitle } from 'ember-page-title';
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
-import { use } from 'ember-resources';
-import Task from 'ember-tasks';
 
 import { ExerciseDetails } from '../-components';
-import { findExercise } from '../-resource';
+import { getExercise } from '../-queries';
 
-export class ExerciseDetailsRoute extends Route<{ id: string }> {
-  @cached
-  get load() {
-    const promise = use(this, findExercise(this.params.id)).current;
+import type { Exercise } from '../domain-objects';
+import type { TOC } from '@ember/component/template-only';
+import type { Store } from '#support/content';
 
-    return Task.promise(promise);
+export default class ExerciseDetailsRoute extends Route {
+  @service declare store: Store;
+
+  async model({ id }: { id: string }): Promise<Exercise> {
+    const { content } = await this.store.request(getExercise(id));
+
+    return content.data;
   }
-
-  <template>
-    {{#let this.load as |r|}}
-      {{#if r.resolved}}
-        {{pageTitle r.value.title}}
-
-        <ExerciseDetails @exercise={{r.value}} />
-      {{/if}}
-    {{/let}}
-  </template>
 }
 
-export default CompatRoute(ExerciseDetailsRoute);
+const ExerciseDetailsTemplate: TOC<{ Args: { model: Exercise } }> = <template>
+  {{pageTitle @model.title}}
+
+  <ExerciseDetails @exercise={{@model}} />
+</template>;
+
+export { ExerciseDetailsTemplate };

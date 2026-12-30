@@ -1,4 +1,4 @@
-import { TinaMarkdown } from '#support/tina';
+import { Markdown } from '#support/content';
 import { asNumber, asString } from '#support/utils';
 import { Dialog, VideoPlayer } from '#ui';
 
@@ -9,8 +9,8 @@ import { asMediaCollection } from '../domain-objects';
 import { Media } from './media';
 
 import type { Instruction as ExerciseInstruction } from '../domain-objects';
-import type { Maybe } from '@/tina/types';
 import type { TOC } from '@ember/component/template-only';
+import type { Maybe } from '#support/content';
 
 function openDialog(id: string) {
   // eslint-disable-next-line unicorn/prefer-query-selector
@@ -43,7 +43,7 @@ export const Instruction: TOC<InstructionSignature> = <template>
               {{#if s.move.title}}
                 <details>
                   <summary>{{s.move.title}}</summary>
-                  <TinaMarkdown @content={{s.move.description}} />
+                  <Markdown @markdown={{s.move.description}} />
                 </details>
               {{else}}
                 {{s.title}}
@@ -54,11 +54,11 @@ export const Instruction: TOC<InstructionSignature> = <template>
           <div data-duration>{{formatDuration (asNumber s.duration)}}</div>
           <div data-instruction>
             {{#if s.move}}
-              <TinaMarkdown @content={{s.move.instruction}} />
+              <Markdown @markdown={{s.move.instruction}} />
             {{/if}}
 
             {{#if s.content}}
-              <TinaMarkdown @content={{s.content}} />
+              <Markdown @markdown={{s.content}} />
             {{/if}}
           </div>
           <div data-method>
@@ -76,12 +76,12 @@ export const Instruction: TOC<InstructionSignature> = <template>
                 @importance="subtle"
                 @spacing="-1"
                 {{! @glint-ignore }}
-                @push={{fn openDialog s.move._sys.filename}}
+                @push={{fn openDialog s.move.id}}
               >
                 Video
               </Button>
 
-              <Dialog id={{s.move._sys.filename}} class="video">
+              <Dialog id={{s.move.id}} class="video">
                 <:header>{{s.move.title}}</:header>
                 <:body>
                   <VideoPlayer @url={{asString s.move.video}} />

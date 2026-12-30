@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildMacros } from '@embroider/macros/babel';
+import { setConfig } from '@warp-drive/core/build-config';
 import { scopedCSS } from 'ember-scoped-css/babel';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -9,6 +10,7 @@ const __filename = fileURLToPath(import.meta.url);
 const macros = buildMacros({
   configure: (config) => {
     config.setGlobalConfig(__filename, '@embroider/core', { active: true });
+    setConfig(config, { compatWith: '6.5' });
   }
 });
 

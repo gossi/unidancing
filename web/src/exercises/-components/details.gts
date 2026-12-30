@@ -1,19 +1,17 @@
 import { uniqueId } from '@ember/helper';
 
 import { buildSkillLink } from '#skills';
-import { TinaMarkdown } from '#support/tina';
-import { asString } from '#support/utils';
+import { Markdown } from '#support/content';
 import { Icon, Tag, VideoPlayer } from '#ui';
 
-import { Page } from '@hokulea/ember';
+import { Card, Page } from '@hokulea/ember';
 
-import { buildExerciseLink } from '../-resource';
+import { buildExerciseLink } from '../-queries';
 import {
   asDifficulty,
   asLocomotion,
   asMediaCollection,
   asPersonal,
-  type Exercise,
   isMaterial
 } from '../domain-objects';
 import { FormatLocomotion, FormatPersonal } from './-formatters';
@@ -21,8 +19,9 @@ import Difficulty from './difficulty';
 import { Instruction } from './instruction';
 import { Media } from './media';
 
-import type { ExerciseMedia, Maybe } from '@/tina/types';
+import type { Exercise, ExerciseMedia } from '../domain-objects';
 import type { TOC } from '@ember/component/template-only';
+import type { Maybe } from '#support/content';
 
 function hasMaterial(media: Maybe<Maybe<ExerciseMedia>[]> | undefined) {
   // @ts-expect-error some tina types, huh?
@@ -72,7 +71,7 @@ const ExerciseDetails: TOC<ExerciseDetailsSignature> = <template>
             <VideoPlayer @url={{@exercise.video}} class="player" />
           {{/if}}
 
-          <TinaMarkdown @content={{@exercise.body}} />
+          <Markdown @markdown={{@exercise.body}} />
 
           {{#if @exercise.instruction}}
             <h2>Verlauf</h2>
@@ -85,19 +84,19 @@ const ExerciseDetails: TOC<ExerciseDetailsSignature> = <template>
           (or @exercise.links @exercise.exercises @exercise.skills (hasMaterial @exercise.media))
         }}
           <aside>
-            <section>
+            <Card>
               {{#if (or @exercise.links @exercise.exercises)}}
                 {{#let (uniqueId) as |exercisesId|}}
-                  <nav aria-labelledby={{exercisesId}}>
-                    <span id={{exercisesId}}>Siehe auch</span>:
+                  <nav class="flow" aria-labelledby={{exercisesId}}>
+                    <span id={{exercisesId}}>Siehe auch:</span>
 
                     <ul>
                       {{#each @exercise.exercises as |ex|}}
                         <li>
-                          {{#let (buildExerciseLink (asString ex.data._sys.filename)) as |l|}}
+                          {{#let (buildExerciseLink ex.id) as |l|}}
                             <a href={{l.url}} {{on "click" l.transitionTo}}>
                               <Icon @icon="exercise" />
-                              {{ex.data.title}}
+                              {{ex.title}}
                             </a>
                           {{/let}}
                         </li>
@@ -118,16 +117,16 @@ const ExerciseDetails: TOC<ExerciseDetailsSignature> = <template>
 
               {{#if @exercise.skills}}
                 {{#let (uniqueId) as |skillsId|}}
-                  <nav aria-labelledby={{skillsId}}>
-                    <span id={{skillsId}}>Fertigkeiten</span>:
+                  <nav class="flow" aria-labelledby={{skillsId}}>
+                    <span id={{skillsId}}>Fertigkeiten:</span>
 
                     <ul>
                       {{#each @exercise.skills as |skill|}}
                         <li>
-                          {{#let (buildSkillLink (asString skill.data._sys.filename)) as |l|}}
+                          {{#let (buildSkillLink skill.id) as |l|}}
                             <a href={{l.url}} {{on "click" l.transitionTo}}>
                               <Icon @icon="skill" />
-                              {{skill.data.title}}
+                              {{skill.title}}
                             </a>
                           {{/let}}
                         </li>
@@ -144,7 +143,7 @@ const ExerciseDetails: TOC<ExerciseDetailsSignature> = <template>
                   <Media @media={{filterMaterial @exercise.media}} />
                 </ul>
               {{/if}}
-            </section>
+            </Card>
           </aside>
         {{/if}}
       </div>
@@ -175,16 +174,17 @@ const ExerciseDetails: TOC<ExerciseDetailsSignature> = <template>
       }
 
       aside {
-        & > section {
-          padding: 1rem;
-          background: var(--card-background-color);
-          border-radius: var(--border-radius);
-          box-shadow: var(--card-box-shadow);
+        ul {
+          padding: 0;
+          list-style-type: none;
+          display: flex;
+          flex-direction: column;
+          gap: var(--spacing-container-4);
         }
 
         li a {
-          padding-left: 1.7em;
-          text-indent: -1.2em;
+          display: inline-block;
+          text-indent: 1.2em hanging;
         }
       }
     }

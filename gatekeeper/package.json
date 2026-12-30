@@ -29,7 +29,7 @@
     "oxlint": "catalog:lint",
     "oxlint-tsgolint": "catalog:lint",
     "typescript": "catalog:build",
-    "wrangler": "^3.107.2"
+    "wrangler": "^4.45.0"
   },
   "engines": {
     "node": ">=24"

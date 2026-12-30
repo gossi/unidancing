@@ -1,15 +1,15 @@
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
+import Route from '@ember/routing/route';
 
 import { Page } from '@hokulea/ember';
 
-export class TrainingPlanningPlansRoute extends Route<object> {
-  <template>
-    <Page @title="Trainingspläne">
-      rr
-    </Page>
-  </template>
-}
+import type { TOC } from '@ember/component/template-only';
 
-// @ts-expect-error some broken upstream types here
-export default CompatRoute(TrainingPlanningPlansRoute);
+export default class TrainingPlanningPlansRoute extends Route {}
+
+const TrainingPlanningPlansTemplate: TOC<{ Args: Record<string, never> }> = <template>
+  <Page @title="Trainingspläne">
+    rr
+  </Page>
+</template>;
+
+export { TrainingPlanningPlansTemplate };

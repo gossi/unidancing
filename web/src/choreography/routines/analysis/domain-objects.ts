@@ -17,6 +17,7 @@ export interface RoutineTest {
 }
 
 export interface RoutineResult {
+  id: string;
   rider: string;
   type: 'individual' | 'pair' | 'small-group' | 'large-group';
   event?: string;

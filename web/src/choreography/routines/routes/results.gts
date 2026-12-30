@@ -1,13 +1,13 @@
+import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
+import Route from '@ember/routing/route';
 import { isDevelopingApp } from '@embroider/macros';
 
 import { t } from 'ember-intl';
 import formatDate from 'ember-intl/helpers/format-date';
 import { link } from 'ember-link';
 import { pageTitle } from 'ember-page-title';
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
 import { decompressFromEncodedURIComponent } from 'lz-string';
 
 import IconClipboardText from '~icons/ph/clipboard-text';
@@ -19,43 +19,56 @@ import { IconButton, Page, Popover, popover, TextArea, TextInput } from '@hokule
 
 import { copyToClipboard, selectWhenFocus } from '../-utils';
 import { Share, Toolbar } from '../analysis/-components';
+import { type RoutineResult, type RoutineTest } from '../analysis/domain-objects';
 import { RoutineResults } from '../analysis/results';
 import { evaluateTimeTracking } from '../analysis/time-tracking/domain';
 import { scoreArtistic } from '../artistic/actions';
 import { loadSystem, loadSystemDescriptor } from '../systems/actions';
 
-import type { RoutineResult, RoutineTest } from '../analysis/domain-objects';
 import type { WireTimeTracking } from '../analysis/time-tracking/domain';
 
-export class RoutineResultsRoute extends Route<{ data: string }> {
+interface ResultsModel {
+  raw: string;
+  routine: RoutineResult;
+}
+
+function decodeRoutine(param: string): RoutineResult {
+  const data = JSON.parse(decompressFromEncodedURIComponent(param)) as RoutineTest;
+  const results: Partial<RoutineResult> = {
+    rider: data.rider,
+    type: data.type,
+    date: data.date,
+    event: data.event,
+    video: data.video,
+    notTodoList: data.notTodoList
+  };
+
+  if (data.artistic) {
+    const system = loadSystem(loadSystemDescriptor(data.artistic.name));
+
+    results.artistic = scoreArtistic(system, data.artistic);
+  }
+
+  if (data.timeTracking) {
+    results.timeTracking = {
+      ...(data.timeTracking as WireTimeTracking),
+      ...evaluateTimeTracking(data.timeTracking as WireTimeTracking)
+    };
+  }
+
+  return results as RoutineResult;
+}
+
+export default class RoutineResultsRoute extends Route {
+  model({ data }: { data: string }): ResultsModel {
+    return { raw: data, routine: decodeRoutine(data) };
+  }
+}
+
+class RoutineResultsTemplate extends Component<{ Args: { model: ResultsModel } }> {
   @tracked exportShown = false;
 
-  get data() {
-    const data = JSON.parse(decompressFromEncodedURIComponent(this.params.data)) as RoutineTest;
-    const results: Partial<RoutineResult> = {
-      rider: data.rider,
-      type: data.type,
-      date: data.date,
-      event: data.event,
-      video: data.video,
-      notTodoList: data.notTodoList
-    };
-
-    if (data.artistic) {
-      const system = loadSystem(loadSystemDescriptor(data.artistic.name));
-
-      results.artistic = scoreArtistic(system, data.artistic);
-    }
-
-    if (data.timeTracking) {
-      results.timeTracking = {
-        ...(data.timeTracking as WireTimeTracking),
-        ...evaluateTimeTracking(data.timeTracking as WireTimeTracking)
-      };
-    }
-
-    return results as RoutineResult;
-  }
+  exportAvailable = isDevelopingApp();
 
   get shareLink() {
     try {
@@ -76,41 +89,42 @@ export class RoutineResultsRoute extends Route<{ data: string }> {
   }
 
   get exportData() {
-    return JSON.stringify(this.data, undefined, '  ');
+    return JSON.stringify(this.args.model.routine, undefined, '  ');
   }
 
   toggleExport = () => {
     this.exportShown = !this.exportShown;
   };
 
-  exportAvailable = isDevelopingApp();
-
   <template>
-    {{#let (concat this.data.rider (if this.data.event (concat " @ " this.data.event))) as |title|}}
+    {{#let
+      (concat @model.routine.rider (if @model.routine.event (concat " @ " @model.routine.event)))
+      as |title|
+    }}
       {{pageTitle title}}
       <Page @title={{title}}>
         <:description>
-          {{#if (or this.data.type this.data.date)}}
+          {{#if (or @model.routine.type @model.routine.date)}}
             <p>
-              {{#if this.data.type}}
-                {{t (concat "choreography.routines.type." this.data.type)}}
+              {{#if @model.routine.type}}
+                {{t (concat "choreography.routines.type." @model.routine.type)}}
               {{/if}}
 
-              {{#if this.data.date}}
-                <time datetime={{this.data.date}}>{{formatDate this.data.date}}</time>
+              {{#if @model.routine.date}}
+                <time datetime={{@model.routine.date}}>{{formatDate @model.routine.date}}</time>
               {{/if}}
             </p>
           {{/if}}
 
           <Toolbar>
-            <Share @routine={{this.data}} />
+            <Share @routine={{@model.routine}} />
 
             <IconButton
               @icon={{IconPencilSimple}}
               @importance="subtle"
               @spacing="-1"
               @label="Bearbeiten"
-              @push={{link "choreography.routines.test_load" this.params.data}}
+              @push={{link "choreography.routines.test_load" @model.raw}}
             />
             {{#if this.exportAvailable}}
               <IconButton
@@ -153,7 +167,7 @@ export class RoutineResultsRoute extends Route<{ data: string }> {
           {{/if}}
         </:description>
         <:content>
-          <RoutineResults @data={{this.data}} />
+          <RoutineResults @data={{@model.routine}} />
         </:content>
       </Page>
     {{/let}}
@@ -170,4 +184,4 @@ export class RoutineResultsRoute extends Route<{ data: string }> {
   </template>
 }
 
-export default CompatRoute(RoutineResultsRoute);
+export { RoutineResultsTemplate };

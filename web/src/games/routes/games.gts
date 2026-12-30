@@ -1,25 +1,33 @@
+import Route from '@ember/routing/route';
+
 import { pageTitle } from 'ember-page-title';
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
 
 import { asGame, findGame, getGameTitle } from '../games';
 
 import type { Game } from '../games';
+import type { TOC } from '@ember/component/template-only';
 
-export class GamesRoute extends Route<{ game: Game }> {
-  get Game() {
-    return findGame(this.params.game as unknown as Game);
+export default class GamesRoute extends Route {
+  model(params: { game: string }) {
+    const game = params.game as unknown as Game;
+
+    return {
+      title: getGameTitle(asGame(game)),
+      Game: findGame(game)
+    };
   }
-
-  <template>
-    {{#if this.Game}}
-      {{pageTitle (getGameTitle (asGame this.params.game))}}
-      {{! <Page> }}
-      {{! @glint-ignore }}
-      <this.Game />
-      {{! </Page> }}
-    {{/if}}
-  </template>
 }
 
-export default CompatRoute(GamesRoute);
+const GamesTemplate: TOC<{
+  Args: { model: { title: string; Game?: ReturnType<typeof findGame> } };
+}> = <template>
+  {{#let @model.Game as |GameComponent|}}
+    {{#if GameComponent}}
+      {{pageTitle @model.title}}
+      {{! @glint-ignore }}
+      <GameComponent />
+    {{/if}}
+  {{/let}}
+</template>;
+
+export { GamesTemplate };

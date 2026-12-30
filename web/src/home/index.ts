@@ -1,6 +1,6 @@
 import { buildRegistry } from 'ember-strict-application-resolver/build-registry';
 
-import HomeRoute from './routes/home';
+import HomeRoute, { HomeTemplate } from './routes/home';
 
 /**
  * Home renders on the implicit `index` route, so there is no router DSL to
@@ -10,6 +10,7 @@ import HomeRoute from './routes/home';
  */
 export const HomeManifest = {
   buildRegistry: buildRegistry({
-    './routes/index': HomeRoute
+    './routes/index': HomeRoute,
+    './templates/index': HomeTemplate
   })
 };
