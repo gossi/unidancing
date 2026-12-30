@@ -1,14 +1,15 @@
+import Route from '@ember/routing/route';
+
 import { pageTitle } from 'ember-page-title';
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
 
-export class MovesRootRoute extends Route<object> {
-  <template>
-    {{pageTitle "Moves"}}
+import type { TOC } from '@ember/component/template-only';
 
-    {{outlet}}
-  </template>
-}
+export default class MovesRootRoute extends Route {}
 
-// @ts-expect-error some broken upstream types here
-export default CompatRoute(MovesRootRoute);
+const MovesRootTemplate: TOC<{ Args: Record<string, never> }> = <template>
+  {{pageTitle "Moves"}}
+
+  {{outlet}}
+</template>;
+
+export { MovesRootTemplate };

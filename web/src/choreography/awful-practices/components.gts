@@ -1,6 +1,6 @@
-import { TinaMarkdown } from '#support/tina';
+import { Markdown } from '#support/content';
 
-import { asTag, type Awfulpractice, type Tag } from './domain';
+import { asTag, type Awfulpractice, type Tag } from './domain-objects';
 
 import type { TOC } from '@ember/component/template-only';
 
@@ -104,7 +104,7 @@ export const AwfulPracticeDetails: TOC<{ Args: { practice: Awfulpractice } }> = 
       </span>
     </summary>
 
-    <TinaMarkdown @content={{@practice.body}} />
+    <Markdown @markdown={{@practice.body}} />
   </details>
 
   <style scoped>

@@ -1,31 +1,29 @@
-import { cached } from '@glimmer/tracking';
+import Route from '@ember/routing/route';
+import { service } from '@ember/service';
 
 import { pageTitle } from 'ember-page-title';
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
-import { use } from 'ember-resources';
-import Task from 'ember-tasks';
 
 import { ArtDetails } from '../-components';
-import { findArt } from '../-resource';
+import { getArt } from '../-queries';
 
-export class CourseDetailsRoute extends Route<{ id: string }> {
-  @cached
-  get load() {
-    const promise = use(this, findArt(this.params.id)).current;
+import type { Art } from '../domain-objects';
+import type { TOC } from '@ember/component/template-only';
+import type { Store } from '#support/content';
 
-    return Task.promise(promise);
+export default class ArtDetailsRoute extends Route {
+  @service declare store: Store;
+
+  async model({ id }: { id: string }): Promise<Art> {
+    const { content } = await this.store.request(getArt(id));
+
+    return content.data;
   }
-
-  <template>
-    {{#let this.load as |r|}}
-      {{#if r.resolved}}
-        {{pageTitle r.value.title}}
-
-        <ArtDetails @art={{r.value}} />
-      {{/if}}
-    {{/let}}
-  </template>
 }
 
-export default CompatRoute(CourseDetailsRoute);
+const ArtDetailsTemplate: TOC<{ Args: { model: Art } }> = <template>
+  {{pageTitle @model.title}}
+
+  <ArtDetails @art={{@model}} />
+</template>;
+
+export { ArtDetailsTemplate };

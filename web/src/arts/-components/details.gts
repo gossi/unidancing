@@ -1,4 +1,4 @@
-import { TinaMarkdown } from '#support/tina';
+import { Markdown } from '#support/content';
 import { VideoPlayer } from '#ui';
 
 import { Page } from '@hokulea/ember';
@@ -19,7 +19,7 @@ const ArtDetails: TOC<ArtDetailsSignature> = <template>
       <VideoPlayer @url={{@art.video}} />
     {{/if}}
 
-    <TinaMarkdown @content={{@art.body}} />
+    <Markdown @markdown={{@art.body}} />
 
     {{!-- {{#each @art.techniques as |technique|}}
 

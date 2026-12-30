@@ -18,7 +18,7 @@ import { rules as boundariesRules, settings as boundariesSettings } from './boun
 export default defineConfig([
   {
     name: 'app/ignores',
-    ignores: ['public/admin', 'types', 'tina']
+    ignores: ['public/admin', 'types']
   },
   ...oxlintMigration,
   {

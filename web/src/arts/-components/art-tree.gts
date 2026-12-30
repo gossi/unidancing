@@ -24,7 +24,7 @@ const Tree: TOC<{ Args: { nodes: ArtNode[] } }> = <template>
   <ul>
     {{#each @nodes as |node|}}
       <li>
-        {{#let (buildArtLink node.item._sys.filename) as |l|}}
+        {{#let (buildArtLink node.item.id) as |l|}}
           <a href={{l.url}} {{on "click" l.transitionTo}}>
             {{node.item.title}}
           </a>

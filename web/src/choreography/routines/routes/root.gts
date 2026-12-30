@@ -1,9 +1,9 @@
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
+import Route from '@ember/routing/route';
 
-export class RoutinesRoute extends Route<object> {
-  <template>{{outlet}}</template>
-}
+import type { TOC } from '@ember/component/template-only';
 
-// @ts-expect-error some broken upstream types here
-export default CompatRoute(RoutinesRoute);
+export default class RoutinesRoute extends Route {}
+
+const RoutinesTemplate: TOC<{ Args: Record<string, never> }> = <template>{{outlet}}</template>;
+
+export { RoutinesTemplate };

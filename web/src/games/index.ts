@@ -2,7 +2,7 @@ import { buildRegistry } from 'ember-strict-application-resolver/build-registry'
 
 import { buildRoutes } from '#support/routing';
 
-import GamesRoute from './routes/games';
+import GamesRoute, { GamesTemplate } from './routes/games';
 
 export { GameFactory } from './components/game-factory';
 export type { AllGameParams, GameParams } from './games';
@@ -15,7 +15,8 @@ export { buildGameLink } from './resources';
  */
 export const GamesManifest = {
   buildRegistry: buildRegistry({
-    './routes/games': GamesRoute
+    './routes/games': GamesRoute,
+    './templates/games': GamesTemplate
   }),
   buildRoutes: buildRoutes(function () {
     this.route('games', { path: '/games/:game' });

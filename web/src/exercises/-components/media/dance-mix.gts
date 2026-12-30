@@ -5,7 +5,7 @@ import { Button } from '@hokulea/ember';
 import type { ExerciseMediaDancemix } from '../../domain-objects';
 import type { TOC } from '@ember/component/template-only';
 
-const nonAssistantParamKeys = new Set(['__typename', 'name', 'label']);
+const nonAssistantParamKeys = new Set(['type', 'name', 'label']);
 const filterParams = (assistant: ExerciseMediaDancemix) => {
   const params: Record<string, unknown> = {};
 

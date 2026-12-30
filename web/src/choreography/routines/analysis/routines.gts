@@ -6,11 +6,10 @@ import { formatDate, t } from 'ember-intl';
 import { Score } from '../artistic/-components';
 
 import type { RoutineResult } from './domain-objects';
-import type { Document } from '@/tina/types';
 import type { TOC } from '@ember/component/template-only';
 
 function pathSegment(data: RoutineResult) {
-  return (data as unknown as Document)._sys?.relativePath.replace('.json', '');
+  return data.id;
 }
 
 interface RoutinesSignature {

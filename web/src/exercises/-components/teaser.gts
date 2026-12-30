@@ -24,7 +24,7 @@ const ExerciseTeaser: TOC<ExerciseTeaserSignature> = <template>
   <Card class="card">
     <:header>
       <span>
-        {{#let (buildExerciseLink @exercise._sys.filename) as |l|}}
+        {{#let (buildExerciseLink @exercise.id) as |l|}}
           <a href={{l.url}} {{on "click" l.transitionTo}}>
             {{@exercise.title}}
           </a>
@@ -56,7 +56,7 @@ const ExerciseTeaser: TOC<ExerciseTeaserSignature> = <template>
 
           {{#if @exercise.art}}
             <li>
-              {{#let (buildArtLink (asString @exercise.art._sys.filename)) as |l|}}
+              {{#let (buildArtLink (asString @exercise.art.id)) as |l|}}
                 <a href={{l.url}} {{on "click" l.transitionTo}}>
                   <Icon @icon="art" />
                   {{@exercise.art.title}}
@@ -71,10 +71,10 @@ const ExerciseTeaser: TOC<ExerciseTeaserSignature> = <template>
 
           {{#each @exercise.skills as |skill|}}
             <li>
-              {{#let (buildSkillLink (asString skill.data._sys.filename)) as |l|}}
+              {{#let (buildSkillLink skill.id) as |l|}}
                 <Icon @icon="skill" />
                 <a href={{l.url}} {{on "click" l.transitionTo}}>
-                  {{skill.data.title}}
+                  {{skill.title}}
                 </a>
               {{/let}}
             </li>

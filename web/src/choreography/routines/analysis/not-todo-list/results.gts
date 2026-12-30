@@ -1,14 +1,14 @@
 import Component from '@glimmer/component';
 import { cached } from '@glimmer/tracking';
+import { service } from '@ember/service';
 
-import { use } from 'ember-resources';
-import Task from 'ember-tasks';
+import { getRequestState } from '@warp-drive/ember';
 
+import { asAwfulPractices, getAwfulPractices } from '../../../awful-practices/-queries';
 import { AwfulPracticeDetails } from '../../../awful-practices/components';
-import { findAwfulPractices } from '../../../awful-practices/resources';
 
-import type { Awfulpractice } from '../../../awful-practices/domain';
 import type { NotTodoList } from './domain';
+import type { Store } from '#support/content';
 
 interface NotTodoListResultsSignature {
   Args: {
@@ -17,24 +17,28 @@ interface NotTodoListResultsSignature {
 }
 
 export class NotTodoListResults extends Component<NotTodoListResultsSignature> {
-  filter = (practices: Awfulpractice[]): Awfulpractice[] => {
-    return practices.filter((p) => this.args.data.includes(p._sys.filename));
-  };
+  @service declare store: Store;
 
   @cached
-  get load() {
-    const promise = use(this, findAwfulPractices()).current;
+  get request() {
+    return this.store.request(getAwfulPractices());
+  }
 
-    return Task.promise(promise);
+  get practices() {
+    const data = getRequestState(this.request).value?.data;
+
+    if (!data) {
+      return;
+    }
+
+    return asAwfulPractices(data).filter((p) => this.args.data.includes(p.id));
   }
 
   <template>
-    {{#let this.load as |r|}}
-      {{#if r.resolved}}
-        {{#each (this.filter r.value) as |practice|}}
-          <AwfulPracticeDetails @practice={{practice}} />
-        {{/each}}
-      {{/if}}
-    {{/let}}
+    {{#if this.practices}}
+      {{#each this.practices as |practice|}}
+        <AwfulPracticeDetails @practice={{practice}} />
+      {{/each}}
+    {{/if}}
   </template>
 }

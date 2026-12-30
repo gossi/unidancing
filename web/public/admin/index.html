@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data: https://uploads.github.com https://*.githubusercontent.com; media-src 'self' blob: data:; frame-src blob:; connect-src 'self' blob: data: https://api.github.com https://raw.githubusercontent.com https://uploads.github.com https://www.githubstatus.com; manifest-src blob:; child-src blob:; worker-src blob:"
+    />
+    <meta name="robots" content="noindex" />
+    <title>Sveltia CMS – UniDancing</title>
+  </head>
+  <body>
+    <!--
+      The sveltia/ and locales/ trees are NOT in git: `pnpm vendor:admin`
+      copies them out of the installed @sveltia/cms package (see
+      scripts/vendor-admin.mjs). manual-init.js (classic script) runs before
+      the module and disables the bundle's auto-init; init.js calls
+      CMS.init(). Everything is same-origin, no CDN.
+    -->
+    <script src="./manual-init.js"></script>
+    <script type="module" src="./init.js"></script>
+  </body>
+</html>

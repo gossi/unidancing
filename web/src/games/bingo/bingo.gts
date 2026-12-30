@@ -2,13 +2,13 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { concat } from '@ember/helper';
 import { next } from '@ember/runloop';
+import { service } from '@ember/service';
 
-import { use } from 'ember-resources';
 import { scopedClass } from 'ember-scoped-css';
 import { TrackedObject, TrackedSet } from 'tracked-built-ins';
 import { v4 as uuid } from 'uuid';
 
-import { findAwfulPractices } from '#choreography';
+import { asAwfulPractices, getAwfulPractices } from '#choreography';
 import IconArrowRight from '~icons/ph/arrow-right';
 import IconCheck from '~icons/ph/check';
 import IconPencil from '~icons/ph/pencil';
@@ -20,6 +20,7 @@ import { Button, Form, Icon, IconButton } from '@hokulea/ember';
 import type { TOC } from '@ember/component/template-only';
 import type Owner from '@ember/owner';
 import type { Awfulpractice } from '#choreography';
+import type { Store } from '#support/content';
 
 interface TileSignature {
   Args: {
@@ -406,7 +407,7 @@ class CounterManager extends Component<{ Args: { counters: Counters } }> {
 }
 
 export default class BingoComponent extends Component {
-  principlesLoader = use(this, findAwfulPractices);
+  @service declare store: Store;
 
   @tracked principles: Awfulpractice[] = [];
 
@@ -422,7 +423,9 @@ export default class BingoComponent extends Component {
   }
 
   async load() {
-    this.principles = await this.principlesLoader.current;
+    const { content } = await this.store.request(getAwfulPractices());
+
+    this.principles = asAwfulPractices(content.data);
 
     if (Bingo.hasSavegame()) {
       this.game = Bingo.loadSavegame();

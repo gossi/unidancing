@@ -1,0 +1,467 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+#
+# Content model for unidancing.art — replaces the old Tina schema
+# (web/tina/config.ts, deleted). This admin lives in web/public/admin and is
+# served by the web app itself (Vite dev and the Cloudflare Pages build), same
+# as Tina was. The content files live in the repo-root content/ directory and
+# are read by the app through warp-drive (web/lib/content +
+# web/src/support/content). The `sveltia/` and `locales/` sibling trees are
+# vendored from node_modules by web/lib/admin/vendor.ts (run from vite.config)
+# and are gitignored.
+#
+# Conventions the generator (web/lib/content/collections.ts) relies on:
+# - References store the bare entry slug (file basename without extension),
+#   e.g. `art: dance`. Sveltia's default relation value ({{slug}}) matches.
+# - Media list entries carry a `type` tag (dancemix/song/loop/material);
+#   Sveltia's structured lists write exactly that (default typeKey: type).
+# - Rich text fields are plain markdown; the app renders them with marked.
+# - `routines` are machine-written JSON produced by the analysis pages of the
+#   site itself, so they are deliberately NOT editable here (Tina had
+#   create/delete disabled too).
+#
+# Sign-in: GitHub OAuth via this repo's gatekeeper worker (the /sveltia relay,
+# a port of sveltia-cms-auth). Access = repo access: the GitHub App is
+# installed on this repo only, and a signed-in editor's token carries their
+# own write access here. Requires GITHUB_CLIENT_ID/SECRET worker secrets and a
+# GitHub App whose redirect URI is https://connect.unidancing.art/sveltia/callback.
+#
+# Publish (preview mode): each save commits to its own cms/* branch and opens
+# a draft PR; the Pages deploy preview of that PR is the review link shown in
+# the editor. Publishing merges the PR into main, which rebuilds the site.
+
+backend:
+  name: github
+  repo: gossi/unidancing
+  branch: main
+  squash_merges: true
+  auth_methods: [oauth]
+  base_url: https://connect.unidancing.art/sveltia
+  # commit status carrying the deploy-preview URL for the cms/* branch
+  preview_context: Cloudflare Pages
+
+publish_mode: preview
+
+site_url: https://unidancing.art
+
+media_folder: /web/public/media
+public_folder: /media
+
+collections:
+  - name: arts
+    label: Kunstformen
+    label_singular: Kunstform
+    icon: palette
+    folder: content/arts
+    extension: md
+    format: frontmatter
+    summary: "{{title}}"
+    fields:
+      - { label: Titel, name: title, widget: string }
+      - label: Eltern-Kunstform
+        name: parent
+        widget: relation
+        collection: arts
+        required: false
+      - { label: Video, name: video, widget: string, required: false }
+      - label: Links
+        name: links
+        widget: list
+        required: false
+        label_singular: Link
+        fields:
+          - { label: Label, name: label, widget: string, required: false }
+          - { label: URL, name: url, widget: string }
+      - { label: Text, name: body, widget: markdown, required: false }
+
+  - name: techniques
+    label: Techniken
+    label_singular: Technik
+    icon: psychology
+    folder: content/techniques
+    extension: md
+    format: frontmatter
+    summary: "{{title}}"
+    fields:
+      - { label: Titel, name: title, widget: string }
+      - { label: Text, name: body, widget: markdown, required: false }
+      - label: Kunstform
+        name: art
+        widget: relation
+        collection: arts
+        required: false
+      - label: Links
+        name: links
+        widget: list
+        required: false
+        label_singular: Link
+        fields:
+          - { label: Label, name: label, widget: string, required: false }
+          - { label: URL, name: url, widget: string }
+
+  - name: skills
+    label: Fertigkeiten
+    label_singular: Fertigkeit
+    icon: workspace_premium
+    folder: content/skills
+    extension: md
+    format: frontmatter
+    summary: "{{title}}"
+    fields:
+      - { label: Titel, name: title, widget: string }
+      - { label: Text, name: body, widget: markdown, required: false }
+
+  - name: moves
+    label: Moves
+    label_singular: Move
+    icon: sports_gymnastics
+    folder: content/moves
+    extension: md
+    format: frontmatter
+    summary: "{{title}}"
+    fields:
+      - { label: Titel, name: title, widget: string }
+      - label: Kunstform
+        name: art
+        widget: relation
+        collection: arts
+        required: false
+      - {
+          label: Bewegungsbeschreibung,
+          name: description,
+          widget: markdown,
+          required: false,
+        }
+      - {
+          label: Anleitung,
+          name: instruction,
+          widget: markdown,
+          required: false,
+        }
+      - { label: Video, name: video, widget: string, required: false }
+      - label: Links
+        name: links
+        widget: list
+        required: false
+        label_singular: Link
+        fields:
+          - { label: Label, name: label, widget: string, required: false }
+          - { label: URL, name: url, widget: string }
+      - label: Verwandte Moves
+        name: moves
+        widget: relation
+        collection: moves
+        multiple: true
+        required: false
+      - { label: Text, name: body, widget: markdown, required: false }
+      - { label: Tags, name: tags, widget: list, required: false }
+
+  - name: exercises
+    label: Übungen
+    label_singular: Übung
+    icon: exercise
+    folder: content/exercises
+    extension: md
+    format: frontmatter
+    summary: "{{title}}"
+    fields:
+      - { label: Titel, name: title, widget: string }
+      - { label: Excerpt, name: excerpt, widget: text, required: false }
+      - { label: Text, name: body, widget: markdown, required: false }
+      - label: Medien
+        name: media
+        widget: list
+        required: false
+        label_singular: Medium
+        types:
+          - name: dancemix
+            label: Dance Mix
+            fields:
+              - { label: Label, name: label, widget: string, required: false }
+              - {
+                  label: Dauer,
+                  name: duration,
+                  widget: number,
+                  value_type: int,
+                  required: false,
+                }
+              - {
+                  label: Pause,
+                  name: pause,
+                  widget: number,
+                  value_type: int,
+                  required: false,
+                }
+              - {
+                  label: Anzahl,
+                  name: amount,
+                  widget: number,
+                  value_type: int,
+                  required: false,
+                }
+              - label: Playlist
+                name: playlist
+                widget: select
+                required: false
+                options: [epic, mood]
+          - name: song
+            label: Song
+            fields:
+              - label: Spotify Track ID
+                name: id
+                widget: string
+                hint: In Spotify `Teilen > Songlink kopieren`, dort findet sich die ID
+              - label: Abspielen ab
+                name: play
+                widget: select
+                options:
+                  - { label: Von Anfang, value: beginning }
+                  - { label: Erstes Drittel (Perfekt zum Tanzen), value: dance }
+                  - { label: Selbst festgelegt, value: custom }
+                default: dance
+              - {
+                  label: "Startzeit [s]",
+                  name: start,
+                  widget: number,
+                  required: false,
+                }
+          - name: loop
+            label: Loop
+            fields:
+              - label: Name
+                name: name
+                widget: string
+                hint: "Loop-ID, z.B. the-call.half-chorus+bridge (siehe Looper-Daten)"
+          - name: material
+            label: Material
+            fields:
+              - { label: Material, name: material, widget: list }
+      - label: Ablauf
+        name: instruction
+        widget: list
+        required: false
+        label_singular: Schritt
+        summary: "{{title}}"
+        fields:
+          - { label: Titel, name: title, widget: string, required: false }
+          - label: Move
+            name: move
+            widget: relation
+            collection: moves
+            required: false
+          - {
+              label: "Dauer [min]",
+              name: duration,
+              widget: number,
+              required: false,
+            }
+          - { label: Inhalt, name: content, widget: markdown, required: false }
+          - label: Sozialform / Methode
+            name: method
+            widget: select
+            required: false
+            options:
+              - { label: Trainervortrag, value: lecture }
+              - { label: Einzelübung, value: individual }
+              - { label: Partnerübung, value: pair }
+              - { label: Gruppenübung, value: group }
+              - { label: Diskussion, value: discussion }
+              - { label: Frontalunterricht, value: frontal-teaching }
+              - { label: Showcase, value: showcase }
+          - { label: Ziel, name: goal, widget: text, required: false }
+          - label: Medien
+            name: media
+            widget: list
+            required: false
+            label_singular: Medium
+            types:
+              - name: dancemix
+                label: Dance Mix
+                fields:
+                  - {
+                      label: Label,
+                      name: label,
+                      widget: string,
+                      required: false,
+                    }
+                  - {
+                      label: Dauer,
+                      name: duration,
+                      widget: number,
+                      value_type: int,
+                      required: false,
+                    }
+                  - {
+                      label: Pause,
+                      name: pause,
+                      widget: number,
+                      value_type: int,
+                      required: false,
+                    }
+                  - {
+                      label: Anzahl,
+                      name: amount,
+                      widget: number,
+                      value_type: int,
+                      required: false,
+                    }
+                  - label: Playlist
+                    name: playlist
+                    widget: select
+                    required: false
+                    options: [epic, mood]
+              - name: song
+                label: Song
+                fields:
+                  - { label: Spotify Track ID, name: id, widget: string }
+                  - label: Abspielen ab
+                    name: play
+                    widget: select
+                    options:
+                      - { label: Von Anfang, value: beginning }
+                      - {
+                          label: Erstes Drittel (Perfekt zum Tanzen),
+                          value: dance,
+                        }
+                      - { label: Selbst festgelegt, value: custom }
+                    default: dance
+                  - {
+                      label: "Startzeit [s]",
+                      name: start,
+                      widget: number,
+                      required: false,
+                    }
+              - name: loop
+                label: Loop
+                fields:
+                  - label: Name
+                    name: name
+                    widget: string
+                    hint: "Loop-ID, z.B. the-call.half-chorus+bridge (siehe Looper-Daten)"
+              - name: material
+                label: Material
+                fields:
+                  - { label: Material, name: material, widget: list }
+      - label: Schwierigkeit
+        name: difficulty
+        widget: select
+        options:
+          - { label: Einsteiger, value: beginner }
+          - { label: Mittel, value: intermediate }
+          - { label: Fortgeschritten, value: advanced }
+      - label: Fortbewegung
+        name: locomotion
+        widget: select
+        multiple: true
+        required: false
+        options:
+          - { label: Pedes, value: pedes }
+          - { label: Unicycle, value: unicycle }
+      - label: Personen
+        name: personal
+        widget: select
+        multiple: true
+        required: false
+        options:
+          - { label: Individual, value: individual }
+          - { label: Pair, value: pair }
+          - { label: Group, value: group }
+      - { label: Tags, name: tags, widget: list, required: false }
+      - label: Übungen
+        name: exercises
+        widget: relation
+        collection: exercises
+        multiple: true
+        required: false
+      - label: Links
+        name: links
+        widget: list
+        required: false
+        label_singular: Link
+        fields:
+          - { label: Label, name: label, widget: string, required: false }
+          - { label: URL, name: url, widget: string }
+      - { label: Video, name: video, widget: string, required: false }
+      - label: Kunstform
+        name: art
+        widget: relation
+        collection: arts
+        required: false
+      - label: Technik
+        name: technique
+        widget: relation
+        collection: techniques
+        required: false
+      - label: Fertigkeiten
+        name: skills
+        widget: relation
+        collection: skills
+        multiple: true
+        required: false
+
+  - name: courses
+    label: Kurse
+    label_singular: Kurs
+    icon: school
+    folder: content/courses
+    extension: md
+    format: frontmatter
+    summary: "{{title}}"
+    fields:
+      - { label: Titel, name: title, widget: string }
+      - { label: Description, name: description, widget: text, required: false }
+      - { label: About, name: about, widget: text, required: false }
+      - label: Lernziele
+        name: learn
+        widget: list
+        required: false
+        label_singular: Lernziel
+      - label: Beispiele
+        name: examples
+        widget: list
+        required: false
+        label_singular: Beispiel
+        hint: Youtube Links
+      - label: Trainingseinheiten
+        name: lessons
+        widget: list
+        required: false
+        label_singular: Einheit
+        summary: "{{title}}"
+        fields:
+          - { label: Titel, name: title, widget: string, required: false }
+          - {
+              label: Description,
+              name: description,
+              widget: text,
+              required: false,
+            }
+          - label: Übungen
+            name: exercises
+            widget: relation
+            collection: exercises
+            multiple: true
+            required: false
+
+  - name: awfulpractices
+    label: Awful Practices
+    label_singular: Awful Practice
+    icon: sentiment_dissatisfied
+    folder: content/awful-practices
+    extension: md
+    format: frontmatter
+    summary: "{{title}}"
+    fields:
+      - { label: Titel, name: title, widget: string }
+      - label: Tags
+        name: tags
+        widget: select
+        multiple: true
+        required: false
+        options:
+          [choreography, artistry, tricks, flow, posture, competition, misc]
+      - label: Siehe
+        name: see
+        widget: list
+        required: false
+        hint: Slugs anderer Awful Practices
+      - { label: Text, name: body, widget: markdown, required: false }

@@ -1,3 +1,5 @@
+import '@warp-drive/ember/install';
+
 import HokuleaService from '@hokulea/ember/services/-hokulea';
 import IntlService from 'ember-intl/services/intl';
 import LinkManagerService from 'ember-link/services/link-manager';
@@ -14,11 +16,11 @@ import { GamesManifest } from '#games';
 import { HomeManifest } from '#home';
 import { MovesManifest } from '#moves';
 import { SkillsManifest } from '#skills';
+import { Store } from '#support/content';
 import { SpotifyManifest } from '#support/spotify';
 import { TrainingManifest } from '#training';
 
 import Router from './router';
-import AppDataCacheService from './services/app-data-cache';
 import ApplicationController from './ui/application/controller';
 import ApplicationRoute from './ui/application/route';
 import ApplicationTemplate from './ui/application/template';
@@ -35,7 +37,7 @@ export default class App extends EmberApp {
     './services/intl': IntlService,
     './services/link-manager': LinkManagerService,
     './services/page-title': PageTitleService,
-    './services/app-data-cache': AppDataCacheService,
+    './services/store': Store,
 
     // Domains — each manifest contributes its route modules.
     ...ArtsManifest.buildRegistry(),

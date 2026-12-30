@@ -2,11 +2,11 @@ import { buildRegistry } from 'ember-strict-application-resolver/build-registry'
 
 import { buildRoutes } from '#support/routing';
 
-import DetailsRoute from './-routes/details';
-import IndexRoute from './-routes/index';
+import SkillDetailsRoute, { SkillDetailsTemplate } from './-routes/details';
+import SkillsIndexRoute, { SkillsIndexTemplate } from './-routes/index';
 
-export { buildSkillLink } from './-resource';
-export type { Skill } from './-types';
+export { buildSkillLink } from './-queries';
+export type { Skill } from './domain-objects';
 export type { Move } from '#moves';
 export { MoveDetails } from '#moves';
 
@@ -18,8 +18,10 @@ export { MoveDetails } from '#moves';
  */
 export const SkillsManifest = {
   buildRegistry: buildRegistry({
-    './routes/skills/index': IndexRoute,
-    './routes/skills/details': DetailsRoute
+    './routes/skills/index': SkillsIndexRoute,
+    './templates/skills/index': SkillsIndexTemplate,
+    './routes/skills/details': SkillDetailsRoute,
+    './templates/skills/details': SkillDetailsTemplate
   }),
   buildRoutes: buildRoutes(function () {
     this.route('skills', { path: 'fertigkeiten' }, function () {

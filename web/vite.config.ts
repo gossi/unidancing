@@ -11,75 +11,36 @@ import { loadEnv } from 'vite';
 import { emberSsg } from 'vite-ember-ssr/vite-plugin';
 import { defineConfig } from 'vitest/config';
 
-import { readFile } from 'node:fs/promises';
-
 import { theemo } from '@theemo/vite';
+
+import { vendorSveltiaAdmin } from './lib/admin/vendor';
+import { createAdminRedirect } from './lib/admin/vite-plugin';
+import { createContentApi, listContentEntryIds } from './lib/content/vite-plugin';
 
 import type { UserConfig } from 'vite';
 
 /**
- * Enumerates the routes to prerender, mirroring the content tree (Tina CMS).
- * Runs at production build time only.
- *
- * The endpoint + token are read from the generated Tina client (produced by
- * `tinacms build`), so this follows whatever environment the CMS was built
- * against (local dev server or Tina Cloud).
+ * Enumerates the routes to prerender by walking the content tree
+ * (`content/` at the repo root, edited through the Sveltia admin served by
+ * gatekeeper). Runs at production build time only.
  */
 async function findRoutes(): Promise<string[]> {
-  const source = await readFile('./tina/__generated__/client.ts', 'utf8');
-  const url = /url:\s*'([^']+)'/.exec(source)?.[1];
+  const contentDir = fileURLToPath(new URL('../content', import.meta.url));
 
-  if (!url) {
-    throw new Error('Could not read Tina content URL from tina/__generated__/client.ts');
-  }
+  // routines live in `content/routines/<event>/`, so their ids (and route
+  // models) keep the folder prefix — everything else is a flat basename.
+  const routePaths = async (dir: string, prefix: string, nested = false): Promise<string[]> => {
+    const ids = await listContentEntryIds(`${contentDir}/${dir}`, { nested });
 
-  const token = /token:\s*'([^']+)'/.exec(source)?.[1];
-
-  /**
-   * Folder-aware document ids. `_sys.filename` is only the file's base name, so
-   * it silently drops subfolders — routines live in `content/routines/<event>/`.
-   * The app links to documents with `_sys.relativePath` minus its extension
-   * (see routines/analysis/routines.gts), so enumerate the same way here.
-   */
-  const routePaths = async (field: string, prefix: string): Promise<string[]> => {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(token && { 'X-API-KEY': token })
-      },
-      body: JSON.stringify({
-        query: `{ ${field} { edges { node { _sys { relativePath extension } } } } }`
-      })
-    });
-
-    const { data, errors } = (await response.json()) as {
-      data?: Record<
-        string,
-        { edges: { node: { _sys: { relativePath: string; extension: string } } }[] }
-      >;
-      errors?: unknown;
-    };
-
-    if (!data?.[field]) {
-      throw new Error(
-        `Failed to query ${field} from Tina content source: ${JSON.stringify(errors)}`
-      );
-    }
-
-    return data[field].edges.map(({ node }) => {
-      const slug = node._sys.relativePath.slice(0, -node._sys.extension.length);
-
-      return `${prefix}/${slug}`;
-    });
+    return ids.map((id) => `${prefix}/${id}`);
   };
 
-  const arts = await routePaths('artConnection', 'kuenste');
-  const courses = await routePaths('courseConnection', 'courses');
-  const exercises = await routePaths('exerciseConnection', 'uebungen');
-  const moves = await routePaths('moveConnection', 'moves');
-  const skills = await routePaths('skillConnection', 'fertigkeiten');
-  const routines = await routePaths('routinesConnection', 'choreography/routines');
+  const arts = await routePaths('arts', 'kuenste');
+  const courses = await routePaths('courses', 'courses');
+  const exercises = await routePaths('exercises', 'uebungen');
+  const moves = await routePaths('moves', 'moves');
+  const skills = await routePaths('skills', 'fertigkeiten');
+  const routines = await routePaths('routines', 'choreography/routines', true);
 
   return [
     'index',
@@ -114,6 +75,13 @@ async function findRoutes(): Promise<string[]> {
 // the explicit return type keeps TS from widening the `test` block's browser
 // literals during overload resolution of `defineConfig`
 export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
+  // The admin lives in public/admin (committed) and its vendored Sveltia
+  // bundle in public/admin/sveltia (gitignored); Vite serves/copies public/
+  // from disk, so the bundle must exist before dev/build start.
+  if (command !== 'serve' || mode !== 'test') {
+    vendorSveltiaAdmin();
+  }
+
   // SSG only for production builds; also skip in the plugin's internal SSR
   // child build (which would otherwise re-enumerate routes over the network).
   const prerender =
@@ -153,6 +121,7 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
     },
     plugins: [
       ember(),
+      createAdminRedirect(),
       scopedCSS({ layerName: 'app' }),
       // extra plugins here
       babel({
@@ -173,11 +142,13 @@ export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
           custom: FileSystemIconLoader('./public/icons')
         }
       }),
-      ...(prerender ? [emberSsg({ routes, shoebox: true, ssrEntry: 'src/app-ssr.ts' })] : [])
+      // JSON:API documents for the warp-drive content store (dev middleware +
+      // static files in the build output)
+      createContentApi(fileURLToPath(new URL('../content', import.meta.url))),
+      ...(prerender ? [emberSsg({ routes, ssrEntry: 'src/app-ssr.ts' })] : [])
     ],
     resolve: {
       alias: {
-        '@/tina': fileURLToPath(new URL('tina/__generated__', import.meta.url)),
         // ember-source provides @glimmer/tracking virtually at its root specifier,
         // but older addons (ember-resources 6, statecharts) deep-import this
         // subpath, which needs to be mapped onto ember-source's own dist file.

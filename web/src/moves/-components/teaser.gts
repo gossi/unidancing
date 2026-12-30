@@ -1,9 +1,9 @@
-import { TinaMarkdown } from '#support/tina';
+import { Markdown } from '#support/content';
 import { Icon, Tag } from '#ui';
 
 import { Card } from '@hokulea/ember';
 
-import { buildMoveLink } from '../-resource';
+import { buildMoveLink } from '../-queries';
 
 import type { Move } from '..';
 import type { TOC } from '@ember/component/template-only';
@@ -20,7 +20,7 @@ const MoveTeaser: TOC<MoveTeaserSignature> = <template>
       <span>
         <Icon @icon="move" />
 
-        {{#let (buildMoveLink @move._sys.filename) as |l|}}
+        {{#let (buildMoveLink @move.id) as |l|}}
           <a href={{l.url}} {{on "click" l.transitionTo}}>
             {{@move.title}}
           </a>
@@ -33,7 +33,7 @@ const MoveTeaser: TOC<MoveTeaserSignature> = <template>
       </div>
     </:header>
     <:body>
-      <TinaMarkdown @content={{@move.description}} />
+      <Markdown @markdown={{@move.description}} />
     </:body>
   </Card>
   <style scoped>

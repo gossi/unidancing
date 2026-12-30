@@ -2,12 +2,12 @@ import { buildRegistry } from 'ember-strict-application-resolver/build-registry'
 
 import { buildRoutes } from '#support/routing';
 
-import DetailsRoute from './-routes/details';
-import IndexRoute from './-routes/index';
-import RootRoute from './-routes/root';
+import DetailsRoute, { ExerciseDetailsTemplate } from './-routes/details';
+import IndexRoute, { ExercisesIndexTemplate } from './-routes/index';
+import RootRoute, { ExerciseRootTemplate } from './-routes/root';
 
 export { ExerciseTeaser } from './-components';
-export { buildExerciseLink } from './-resource';
+export { buildExerciseLink } from './-queries';
 export type {
   Difficulty,
   Exercise,
@@ -39,8 +39,11 @@ export {
 export const ExercisesManifest = {
   buildRegistry: buildRegistry({
     './routes/exercises': RootRoute,
+    './templates/exercises': ExerciseRootTemplate,
     './routes/exercises/index': IndexRoute,
-    './routes/exercises/details': DetailsRoute
+    './templates/exercises/index': ExercisesIndexTemplate,
+    './routes/exercises/details': DetailsRoute,
+    './templates/exercises/details': ExerciseDetailsTemplate
   }),
   buildRoutes: buildRoutes(function () {
     this.route('exercises', { path: 'uebungen' }, function () {

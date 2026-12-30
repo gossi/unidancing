@@ -1,81 +1,83 @@
 import { LinkTo } from '@ember/routing';
+import Route from '@ember/routing/route';
 
 import { pageTitle } from 'ember-page-title';
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
 
 import { CardSection, Features } from '#ui';
 
 import { Page } from '@hokulea/ember';
 
-export class AthleticProfileRoute extends Route<object> {
-  <template>
-    {{pageTitle "Leistungsprofil"}}
+import type { TOC } from '@ember/component/template-only';
 
-    <Page @title="Leistungsprofil">
-      <p>Leistungsvoraaussetzungen an Athleten zur Erbringung der Wettkampfleistung im UniDancing.</p>
+export default class AthleticProfileRoute extends Route {}
 
-      <h2>Technik — Koordination</h2>
+const AthleticProfileTemplate: TOC<{ Args: Record<string, never> }> = <template>
+  {{pageTitle "Leistungsprofil"}}
 
-      <p>
-        Einradtricks,
-        <LinkTo @route="moves">Tanzmoves</LinkTo>
-        und weitere
-        <LinkTo @route="arts">artistische Fertigkeiten</LinkTo>.
-      </p>
+  <Page @title="Leistungsprofil">
+    <p>Leistungsvoraaussetzungen an Athleten zur Erbringung der Wettkampfleistung im UniDancing.</p>
 
-      <p>Die Techniken machen den Hauptanteil der Wettkampfleistung aus.</p>
+    <h2>Technik — Koordination</h2>
 
-      <h2>Kondition</h2>
+    <p>
+      Einradtricks,
+      <LinkTo @route="moves">Tanzmoves</LinkTo>
+      und weitere
+      <LinkTo @route="arts">artistische Fertigkeiten</LinkTo>.
+    </p>
 
-      <i>energetisch-konditionelle Leistungsvoraussetzungen</i>
+    <p>Die Techniken machen den Hauptanteil der Wettkampfleistung aus.</p>
 
-      <Features>
-        <CardSection>
-          <:header><h3>Kraft</h3></:header>
-          <:body>
-            Die Kraftanforderungen ans UniDanicing haben einen unterstützenden Charakter.
+    <h2>Kondition</h2>
 
-            <ul>
-              <li>Stütz- und Haltefunktionen primär des Rumpfes</li>
-              <li>Isometrische Arbeitsweise bei 1ft-ext Tricks. </li>
-              <li>Verletzungsprophylaxe</li>
-            </ul>
-          </:body>
-        </CardSection>
+    <i>energetisch-konditionelle Leistungsvoraussetzungen</i>
 
-        <CardSection>
-          <:header><h3>Ausdauer</h3></:header>
-          <:body>
-            Die Wettkampfdauer beträgt maximal 5 Minuten für die Gruppenkür.
+    <Features>
+      <CardSection>
+        <:header><h3>Kraft</h3></:header>
+        <:body>
+          Die Kraftanforderungen ans UniDanicing haben einen unterstützenden Charakter.
 
-            <ul>
-              <li>Azyklische Mittelzeitausdauer (2-10min)</li>
-              <li>Herzfrequenz im Bereich 130-170</li>
-              <li>Die Energiebereitstellung ist aerob/anaerob</li>
-              <li>Bei hoch energetischen Bewegungen kann die Laktateliminierung eine Rolle spielen.</li>
-            </ul>
+          <ul>
+            <li>Stütz- und Haltefunktionen primär des Rumpfes</li>
+            <li>Isometrische Arbeitsweise bei 1ft-ext Tricks. </li>
+            <li>Verletzungsprophylaxe</li>
+          </ul>
+        </:body>
+      </CardSection>
 
-            {{! <small>(Grosser, Starischka &amp; Zimmermann, S. 112ff)</small> }}
-          </:body>
-        </CardSection>
-      </Features>
+      <CardSection>
+        <:header><h3>Ausdauer</h3></:header>
+        <:body>
+          Die Wettkampfdauer beträgt maximal 5 Minuten für die Gruppenkür.
 
-      <h2>Strategie und Taktik</h2>
+          <ul>
+            <li>Azyklische Mittelzeitausdauer (2-10min)</li>
+            <li>Herzfrequenz im Bereich 130-170</li>
+            <li>Die Energiebereitstellung ist aerob/anaerob</li>
+            <li>Bei hoch energetischen Bewegungen kann die Laktateliminierung eine Rolle spielen.</li>
+          </ul>
 
-      <p>Strategische Leistungsvoraussetzungen im UniDancing meint im weitesten Sinne ein
-        Verständnis zu Gruppenkürfiguren. Z.B. welche Fahrwege lassen die Figur wirken und tragen
-        essentiell zum Gelingen bei.</p>
+          {{! <small>(Grosser, Starischka &amp; Zimmermann, S. 112ff)</small> }}
+        </:body>
+      </CardSection>
+    </Features>
 
-      <p>Taktische Kentnisse erlauben das blitzschnelle handeln unter Einhaltung der strategischen
-        Ausrichtung</p>
+    <h2>Strategie und Taktik</h2>
 
-      <h2>Persönlichkeit — Handlungskompetenz</h2>
-      <i></i>
+    <p>Strategische Leistungsvoraussetzungen im UniDancing meint im weitesten Sinne ein Verständnis
+      zu Gruppenkürfiguren. Z.B. welche Fahrwege lassen die Figur wirken und tragen essentiell zum
+      Gelingen bei.</p>
 
-      tbd.
+    <p>Taktische Kentnisse erlauben das blitzschnelle handeln unter Einhaltung der strategischen
+      Ausrichtung</p>
 
-      {{! <References as |l|>
+    <h2>Persönlichkeit — Handlungskompetenz</h2>
+    <i></i>
+
+    tbd.
+
+    {{! <References as |l|>
         <l.Book
           @title="Das neue Konditionstraining"
           @year="2008"
@@ -89,9 +91,7 @@ export class AthleticProfileRoute extends Route<object> {
         </l.Book>
       </References> }}
 
-    </Page>
-  </template>
-}
+  </Page>
+</template>;
 
-// @ts-expect-error some broken upstream types here
-export default CompatRoute(AthleticProfileRoute);
+export { AthleticProfileTemplate };

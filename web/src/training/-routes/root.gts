@@ -1,29 +1,30 @@
+import Route from '@ember/routing/route';
+
 import { pageTitle } from 'ember-page-title';
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
 
 import { SectionedPage } from '@hokulea/ember';
 
-export class TrainingRootRoute extends Route<object> {
-  <template>
-    {{pageTitle "Training"}}
+import type { TOC } from '@ember/component/template-only';
 
-    <SectionedPage>
-      <:title>Training</:title>
-      <:nav as |Item|>
-        <Item @href="/training/">Übersicht</Item>
-        <Item @href="/training/leistungsprofil">Leistungsprofil</Item>
-        <Item @href="/training/planning">Planung</Item>
-        <Item @href="/training/control">Steuerung</Item>
-        <Item @href="/training/diagnostics">Diagnostik</Item>
-      </:nav>
+export default class TrainingRootRoute extends Route {}
 
-      <:content>
-        {{outlet}}
-      </:content>
-    </SectionedPage>
-  </template>
-}
+const TrainingRootTemplate: TOC<{ Args: Record<string, never> }> = <template>
+  {{pageTitle "Training"}}
 
-// @ts-expect-error some broken upstream types here
-export default CompatRoute(TrainingRootRoute);
+  <SectionedPage>
+    <:title>Training</:title>
+    <:nav as |Item|>
+      <Item @href="/training/">Übersicht</Item>
+      <Item @href="/training/leistungsprofil">Leistungsprofil</Item>
+      <Item @href="/training/planning">Planung</Item>
+      <Item @href="/training/control">Steuerung</Item>
+      <Item @href="/training/diagnostics">Diagnostik</Item>
+    </:nav>
+
+    <:content>
+      {{outlet}}
+    </:content>
+  </SectionedPage>
+</template>;
+
+export { TrainingRootTemplate };

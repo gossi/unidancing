@@ -42,46 +42,48 @@
   syntax: '<length-percentage> | auto';
 }
 
-body {
-  padding-block-end: var(--inset-bottom);
+@layer layout {
+  body {
+    padding-block-end: var(--inset-bottom);
 
-  &:has(div[data-player]) {
-    --inset-bottom: calc(var(--s0) * pow(2, 2.15) + var(--s0));
-  }
-}
-
-main {
-  ul {
-    padding-inline-start: 1em;
+    &:has(div[data-player]) {
+      --inset-bottom: calc(var(--s0) * pow(2, 2.15) + var(--s0));
+    }
   }
 
-  ol {
-    padding-inline-start: 1.25em;
+  main {
+    ul {
+      padding-inline-start: 1em;
+    }
+
+    ol {
+      padding-inline-start: 1.25em;
+    }
+
+    dt {
+      font-weight: 550;
+    }
+
+    dd {
+      padding-inline-start: 1.25em;
+    }
+
+    dd + dd {
+      margin-block-start: 0.5em;
+    }
+
+    dd + dt {
+      margin-block-start: 0.75em;
+    }
   }
 
-  dt {
-    font-weight: 550;
+  a {
+    text-decoration: none;
   }
 
-  dd {
-    padding-inline-start: 1.25em;
+  :target {
+    scroll-margin-block: calc(70px + 2ex);
   }
-
-  dd + dd {
-    margin-block-start: 0.5em;
-  }
-
-  dd + dt {
-    margin-block-start: 0.75em;
-  }
-}
-
-a {
-  text-decoration: none;
-}
-
-:target {
-  scroll-margin-block: calc(70px + 2ex);
 }
 
 dialog:is([data-game], [data-assistant]) {

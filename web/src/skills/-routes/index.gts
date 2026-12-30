@@ -1,45 +1,39 @@
-import { cached } from '@glimmer/tracking';
 import { LinkTo } from '@ember/routing';
+import Route from '@ember/routing/route';
+import { service } from '@ember/service';
 
 import { pageTitle } from 'ember-page-title';
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
-import { use } from 'ember-resources';
-import Task from 'ember-tasks';
 
 import { Page } from '@hokulea/ember';
 
-import { findSkills } from '../-resource';
+import { getSkills } from '../-queries';
 
-export class CourseIndexRoute extends Route<object> {
-  @cached
-  get load() {
-    const promise = use(this, findSkills()).current;
+import type { Skill } from '../domain-objects';
+import type { TOC } from '@ember/component/template-only';
+import type { Store } from '#support/content';
 
-    return Task.promise(promise);
+export default class SkillsIndexRoute extends Route {
+  @service declare store: Store;
+
+  async model(): Promise<Skill[]> {
+    const { content } = await this.store.request(getSkills());
+
+    return content.data;
   }
-
-  <template>
-    {{pageTitle "Fertigkeiten"}}
-
-    <Page @title="Fertigkeiten">
-      {{#let this.load as |r|}}
-        {{#if r.resolved}}
-          <ul>
-            {{#each r.value as |skill|}}
-              <li>
-                <LinkTo
-                  @route="skills.details"
-                  @model={{skill._sys.filename}}
-                >{{skill.title}}</LinkTo>
-              </li>
-            {{/each}}
-          </ul>
-        {{/if}}
-      {{/let}}
-    </Page>
-  </template>
 }
 
-// @ts-expect-error some broken upstream types here
-export default CompatRoute(CourseIndexRoute);
+const SkillsIndexTemplate: TOC<{ Args: { model: Skill[] } }> = <template>
+  {{pageTitle "Fertigkeiten"}}
+
+  <Page @title="Fertigkeiten">
+    <ul>
+      {{#each @model as |skill|}}
+        <li>
+          <LinkTo @route="skills.details" @model={{skill.id}}>{{skill.title}}</LinkTo>
+        </li>
+      {{/each}}
+    </ul>
+  </Page>
+</template>;
+
+export { SkillsIndexTemplate };

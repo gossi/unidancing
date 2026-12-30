@@ -1,2 +1,5 @@
 node_modules/
 .turbo/
+
+# unpublished work
+/content/routines/unpublished

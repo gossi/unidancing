@@ -1,59 +1,53 @@
-import { cached } from '@glimmer/tracking';
 import { LinkTo } from '@ember/routing';
-
-import { Route } from 'ember-polaris-routing';
-import CompatRoute from 'ember-polaris-routing/route/compat';
-import { use } from 'ember-resources';
-import Task from 'ember-tasks';
+import Route from '@ember/routing/route';
+import { service } from '@ember/service';
 
 import { Page } from '@hokulea/ember';
 
 import { ExerciseTeaser } from '../-components';
-import { findExercises } from '../-resource';
+import { getExercises } from '../-queries';
 
-export class ExercisesIndexRoute extends Route<object> {
-  findExercises = use(this, findExercises());
+import type { Exercise } from '../domain-objects';
+import type { TOC } from '@ember/component/template-only';
+import type { Store } from '#support/content';
 
-  @cached
-  get load() {
-    const promise = this.findExercises.current;
+export default class ExercisesIndexRoute extends Route {
+  @service declare store: Store;
 
-    return Task.promise(promise);
+  async model(): Promise<Exercise[]> {
+    const { content } = await this.store.request(getExercises());
+
+    return content.data;
   }
-
-  <template>
-    <Page>
-      <:title>Übungen</:title>
-      <:description>
-        Zum Lernen von
-        <LinkTo @route="moves">Moves</LinkTo>
-        und
-        <LinkTo @route="arts">Körperkünsten</LinkTo>. Unter
-        <LinkTo @route="training.planning.units">Trainingsgestaltung</LinkTo>
-        ist der Einsatz für's Training beschrieben.
-      </:description>
-
-      <:content>
-        <div class="listing">
-          {{#let this.load as |r|}}
-            {{#if r.resolved}}
-              {{#each r.value as |exercise|}}
-                <ExerciseTeaser @exercise={{exercise}} />
-              {{/each}}
-            {{/if}}
-          {{/let}}
-        </div>
-      </:content>
-    </Page>
-    <style scoped>
-      .listing {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
-        gap: var(--spacing-container0);
-      }
-    </style>
-  </template>
 }
 
-// @ts-expect-error some broken upstream types here
-export default CompatRoute(ExercisesIndexRoute);
+const ExercisesIndexTemplate: TOC<{ Args: { model: Exercise[] } }> = <template>
+  <Page>
+    <:title>Übungen</:title>
+    <:description>
+      Zum Lernen von
+      <LinkTo @route="moves">Moves</LinkTo>
+      und
+      <LinkTo @route="arts">Körperkünsten</LinkTo>. Unter
+      <LinkTo @route="training.planning.units">Trainingsgestaltung</LinkTo>
+      ist der Einsatz für's Training beschrieben.
+    </:description>
+
+    <:content>
+      <div class="listing">
+        {{#each @model as |exercise|}}
+          <ExerciseTeaser @exercise={{exercise}} />
+        {{/each}}
+      </div>
+    </:content>
+  </Page>
+  <style scoped>
+    .listing {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+      gap: var(--spacing-container0);
+    }
+  </style>
+</template>;
+
+export { ExercisesIndexTemplate };

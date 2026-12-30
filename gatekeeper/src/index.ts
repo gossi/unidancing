@@ -6,6 +6,7 @@ import * as oauth from 'oauth4webapi';
 import { decodeAuthState } from './auth-state';
 import { OauthClient } from './oauth-client';
 import { matchOrigin } from './origins';
+import { sveltiaAuth } from './sveltia-auth';
 
 export interface Env {
   ENVIRONMENT: 'dev' | 'staging' | 'production';
@@ -16,6 +17,16 @@ export interface Env {
   SPOTIFY_CLIENT_ID: string;
   SPOTIFY_CLIENT_SECRET: string;
   SENTRY_DSN: string;
+  /** GitHub App credentials for the Sveltia auth relay (/sveltia). Secrets. */
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
+  /** Set to `true` to allow the `workflow` OAuth scope (OAuth apps only). */
+  GITHUB_ALLOW_WORKFLOW_SCOPE?: string;
+  /**
+   * Comma-separated hostnames the Sveltia relay serves tokens to (the site's
+   * admin origins, incl. localhost for dev).
+   */
+  SVELTIA_ALLOWED_DOMAINS?: string;
 }
 
 interface TokenExchangeRequest {
@@ -65,7 +76,10 @@ const app = new Hono<{
   };
 }>();
 
-app.use(cors());
+// CORS is scoped to the Spotify API routes: the browser fetches those
+// cross-origin. The /sveltia refresh endpoint reflects a specific Origin and
+// must not get a second wildcard header.
+app.use('/spotify/*', cors());
 app.use((c, next) => sentry({ environment: c.env.ENVIRONMENT })(c, next));
 
 app.use('/spotify/*', async (c, next) => {
@@ -195,6 +209,10 @@ app.get('/spotify/refresh', async (c) => {
 
   return c.json(result);
 });
+
+// GitHub OAuth relay for the Sveltia admin (config.yml backend.base_url =
+// <this worker's root>/sveltia).
+app.route('/sveltia', sveltiaAuth);
 
 app.get('/fail', () => {
   throw new Error('boom');
