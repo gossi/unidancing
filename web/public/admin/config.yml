@@ -19,17 +19,27 @@
 #   site itself, so they are deliberately NOT editable here (Tina had
 #   create/delete disabled too).
 #
-# Sign-in: personal access token ("Sign In with Token" on the login screen).
-# A fine-grained token scoped to this repo with Contents: read+write is enough.
-# To switch to browser OAuth, deploy https://github.com/sveltia/sveltia-cms-auth
-# and add `base_url: <that worker>` below.
+# Sign-in: GitHub OAuth via this repo's gatekeeper worker (the /sveltia relay,
+# a port of sveltia-cms-auth). Access = repo access: the GitHub App is
+# installed on this repo only, and a signed-in editor's token carries their
+# own write access here. Requires GITHUB_CLIENT_ID/SECRET worker secrets and a
+# GitHub App whose redirect URI is https://connect.unidancing.art/sveltia/callback.
+#
+# Publish (preview mode): each save commits to its own cms/* branch and opens
+# a draft PR; the Pages deploy preview of that PR is the review link shown in
+# the editor. Publishing merges the PR into main, which rebuilds the site.
 
 backend:
   name: github
   repo: gossi/unidancing
   branch: main
   squash_merges: true
-  auth_methods: [token]
+  auth_methods: [oauth]
+  base_url: https://connect.unidancing.art/sveltia
+  # commit status carrying the deploy-preview URL for the cms/* branch
+  preview_context: Cloudflare Pages
+
+publish_mode: preview
 
 site_url: https://unidancing.art
 

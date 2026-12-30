@@ -72,8 +72,8 @@ pnpm dev            # Vite dev server; /content/*.json served from disk
   dev/build). Editing content locally needs no GitHub at all — click "Work with
   Local Repository" and pick the repo root (`unidancing/`); Sveltia reads and
   writes `content/**` straight from disk via the File System Access API
-  (Chromium only). To edit remotely instead, choose "Sign In with Access Token"
-  with a fine-grained GitHub PAT scoped to this repo (Contents: read+write).
+  (Chromium only). To edit through GitHub instead, sign in with GitHub — see
+  the Deploying section for the OAuth relay and publish flow.
 
 ### Configuration
 
@@ -134,8 +134,16 @@ modules; copy an existing route/component/service as a template.
   ships in `dist/admin` from `web/public/admin`). `<route>/index.html` per
   prerendered page, SPA fallback for app routes like `/training/*`; Cloudflare
   Pages serves `/admin/` as a directory index natively.
-- Spotify auth relay: the `gatekeeper` Worker (`connect.unidancing.art`),
-  deployed with `pnpm deploy` from `gatekeeper/`. It no longer hosts the admin.
+- GitHub sign-in for the admin: the `gatekeeper` Worker (`connect.unidancing.art`)
+  hosts the OAuth relay at `/sveltia` (a port of sveltia-cms-auth) plus the
+  Spotify relay; deployed with `pnpm deploy` from `gatekeeper/`. It needs the
+  `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` Worker secrets from a GitHub App
+  installed on this repo only, with redirect URI
+  `https://connect.unidancing.art/sveltia/callback`.
+- Publishing: Sveltia runs in `preview` mode — each save opens a draft PR on a
+  `cms/*` branch, reviewed via its Pages deploy preview; publishing merges it
+  into `main`, which rebuilds the production site. Editors therefore need write
+  access on the repo (GitHub access is the gate).
 
 ## Further Reading / Useful Links
 
