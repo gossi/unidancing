@@ -1,11 +1,9 @@
-import type { Maybe } from '#support/content';
-
 export interface Awfulpractice {
   id: string;
   title: string;
-  tags?: Maybe<string[]>;
-  see?: Maybe<string[]>;
-  body?: Maybe<string>;
+  tags?: string[];
+  see?: string[];
+  body?: string;
 }
 
 export enum Tag {
@@ -19,7 +17,7 @@ export enum Tag {
 }
 export const TAGS = Object.values(Tag);
 
-export function asTag(tag: Maybe<string>): Tag {
+export function asTag(tag?: string): Tag {
   return tag as unknown as Tag;
 }
 

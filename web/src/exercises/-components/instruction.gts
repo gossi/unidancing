@@ -10,7 +10,6 @@ import { Media } from './media';
 
 import type { Instruction as ExerciseInstruction } from '../domain-objects';
 import type { TOC } from '@ember/component/template-only';
-import type { Maybe } from '#support/content';
 
 function openDialog(id: string) {
   // eslint-disable-next-line unicorn/prefer-query-selector
@@ -23,7 +22,7 @@ function openDialog(id: string) {
 
 interface InstructionSignature {
   Args: {
-    instructions: Maybe<ExerciseInstruction>[];
+    instructions: ExerciseInstruction[];
   };
 }
 

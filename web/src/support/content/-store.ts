@@ -9,10 +9,10 @@ import { JSONAPICache } from '@warp-drive/json-api';
 
 import { contentSchemas } from './-schemas';
 
+import type { Context, Handler, NextFn } from '@warp-drive/core/request';
 import type { CacheCapabilitiesManager } from '@warp-drive/core/types';
 import type { Cache } from '@warp-drive/core/types/cache';
 import type { ResourceKey } from '@warp-drive/core/types/identifier';
-import type { Context, Handler, NextFn } from '@warp-drive/core/request';
 import type { StructuredDataDocument } from '@warp-drive/core/types/request';
 
 /**

@@ -1,5 +1,6 @@
-import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
+
+import { readFile, readdir } from 'node:fs/promises';
 
 import { COLLECTIONS, type CollectionSpec, type ResourceType } from './collections';
 import {

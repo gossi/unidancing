@@ -1,7 +1,7 @@
 import type { Art, Technique } from '#arts';
 import type { Move } from '#moves';
 import type { Skill } from '#skills';
-import type { LinkItem, Maybe } from '#support/content';
+import type { LinkItem } from '#support/content';
 
 export type Personal = 'individual' | 'pair' | 'group';
 export type Locomotion = 'unicycle' | 'pedes';
@@ -15,19 +15,19 @@ export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
 
 export interface ExerciseMediaDancemix {
   type: 'dancemix';
-  label?: Maybe<string>;
-  duration?: Maybe<number>;
-  pause?: Maybe<number>;
-  amount?: Maybe<number>;
-  playlist?: Maybe<string>;
-  name?: Maybe<string>;
+  label?: string;
+  duration?: number;
+  pause?: number;
+  amount?: number;
+  playlist?: string;
+  name?: string;
 }
 
 export interface ExerciseMediaSong {
   type: 'song';
   id: string;
   play: string;
-  start?: Maybe<number>;
+  start?: number;
 }
 
 export interface ExerciseMediaLoop {
@@ -52,58 +52,53 @@ export type ExerciseInstructionMedia = ExerciseMedia;
 // -- exercise -------------------------------------------------------------------
 
 export interface Instruction {
-  title?: Maybe<string>;
-  move?: Maybe<Move>;
-  duration?: Maybe<number>;
-  content?: Maybe<string>;
-  method?: Maybe<string>;
-  goal?: Maybe<string>;
-  media?: Maybe<ExerciseMedia[]>;
+  title?: string;
+  move?: Move;
+  duration?: number;
+  content?: string;
+  method?: string;
+  goal?: string;
+  media?: ExerciseMedia[];
 }
 
 export interface Exercise {
   id: string;
   title: string;
-  excerpt?: Maybe<string>;
-  body?: Maybe<string>;
-  media?: Maybe<ExerciseMedia[]>;
-  instruction?: Maybe<Maybe<Instruction>[]>;
+  excerpt?: string;
+  body?: string;
+  media?: ExerciseMedia[];
+  instruction?: Instruction[];
   difficulty: string;
-  locomotion?: Maybe<string[]>;
-  personal?: Maybe<string[]>;
-  tags?: Maybe<string[]>;
-  exercises?: Maybe<Exercise[]>;
-  links?: Maybe<LinkItem[]>;
-  video?: Maybe<string>;
-  art?: Maybe<Art>;
-  technique?: Maybe<Technique>;
-  skills?: Maybe<Skill[]>;
+  locomotion?: string[];
+  personal?: string[];
+  tags?: string[];
+  exercises?: Exercise[];
+  links?: LinkItem[];
+  video?: string;
+  art?: Art;
+  technique?: Technique;
+  skills?: Skill[];
 }
 
 // -- helpers ---------------------------------------------------------------------
 
-// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
-export function asPersonal(personal?: Personal | string | Maybe<string>): Personal {
+export function asPersonal(personal?: string): Personal {
   return personal as Personal;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
-export function asLocomotion(locomotion?: Locomotion | string | Maybe<string>): Locomotion {
+export function asLocomotion(locomotion?: string): Locomotion {
   return locomotion as Locomotion;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
-export function asDifficulty(difficulty?: Difficulty | string | Maybe<string>): Difficulty {
+export function asDifficulty(difficulty?: string): Difficulty {
   return difficulty as Difficulty;
 }
 
-export function asMedia(media?: ExerciseMedia | string | Maybe<string>): ExerciseMedia {
+export function asMedia(media?: ExerciseMedia | string): ExerciseMedia {
   return media as ExerciseMedia;
 }
 
-export function asMediaCollection(
-  media?: Maybe<ExerciseMedia>[] | Maybe<Maybe<ExerciseMedia>[]> | null
-): ExerciseMedia[] {
+export function asMediaCollection(media?: ExerciseMedia[]): ExerciseMedia[] {
   return media as ExerciseMedia[];
 }
 

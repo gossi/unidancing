@@ -21,16 +21,13 @@ import { Media } from './media';
 
 import type { Exercise, ExerciseMedia } from '../domain-objects';
 import type { TOC } from '@ember/component/template-only';
-import type { Maybe } from '#support/content';
 
-function hasMaterial(media: Maybe<Maybe<ExerciseMedia>[]> | undefined) {
-  // @ts-expect-error some tina types, huh?
-  return media?.some((material: ExerciseMedia) => isMaterial(material));
+function hasMaterial(media?: ExerciseMedia[]) {
+  return media?.some((material) => isMaterial(material));
 }
 
-function filterMaterial(media: Maybe<Maybe<ExerciseMedia>[]> | undefined) {
-  // @ts-expect-error some tina types, huh?
-  return (media ?? []).filter((material: ExerciseMedia) => isMaterial(material)) as ExerciseMedia[];
+function filterMaterial(media?: ExerciseMedia[]) {
+  return (media ?? []).filter((material) => isMaterial(material));
 }
 
 export interface ExerciseDetailsSignature {

@@ -16,7 +16,14 @@
  */
 
 export type ResourceType =
-  'art' | 'awfulpractice' | 'course' | 'exercise' | 'move' | 'routine' | 'skill' | 'technique';
+  | 'art'
+  | 'awfulpractice'
+  | 'course'
+  | 'exercise'
+  | 'move'
+  | 'routine'
+  | 'skill'
+  | 'technique';
 
 export type FieldRule =
   /** slug of another entry (string) or list of slugs (string[]) */

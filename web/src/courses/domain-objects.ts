@@ -1,18 +1,17 @@
 import type { Exercise } from '#exercises';
-import type { Maybe } from '#support/content';
 
 export interface CourseLesson {
-  title?: Maybe<string>;
-  description?: Maybe<string>;
-  exercises?: Maybe<Maybe<Exercise>[]>;
+  title?: string;
+  description?: string;
+  exercises?: Exercise[];
 }
 
 export interface Course {
   id: string;
   title: string;
-  description?: Maybe<string>;
-  about?: Maybe<string>;
-  learn?: Maybe<string[]>;
-  examples?: Maybe<string[]>;
-  lessons?: Maybe<Maybe<CourseLesson>[]>;
+  description?: string;
+  about?: string;
+  learn?: string[];
+  examples?: string[];
+  lessons?: CourseLesson[];
 }

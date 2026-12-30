@@ -6,8 +6,6 @@ import { Page } from '@hokulea/ember';
 
 import type { Course } from '..';
 import type { TOC } from '@ember/component/template-only';
-import type { Exercise } from '#exercises';
-import type { Maybe } from '#support/content';
 
 export interface CourseDetailsSignature {
   Args: {
@@ -19,16 +17,8 @@ const add1 = (number: number) => {
   return number + 1;
 };
 
-const pickExamples = (videos: string[]) => {
-  return videos.toSorted(() => 0.5 - Math.random()).slice(0, 2);
-};
-
-const asStringArray = (strings: Maybe<string>[]): string[] => {
-  return strings as string[];
-};
-
-const asExercise = (exercise?: Maybe<Exercise>): Exercise => {
-  return exercise as Exercise;
+const pickExamples = (videos?: string[]) => {
+  return (videos ?? []).toSorted(() => 0.5 - Math.random()).slice(0, 2);
 };
 
 const CourseDetails: TOC<CourseDetailsSignature> = <template>
@@ -59,7 +49,7 @@ const CourseDetails: TOC<CourseDetailsSignature> = <template>
       <h2>Beispiele</h2>
 
       <div class="examples">
-        {{#each (pickExamples (asStringArray @course.examples)) as |url|}}
+        {{#each (pickExamples @course.examples) as |url|}}
           <VideoPlayer @url={{url}} />
         {{/each}}
       </div>
@@ -76,7 +66,7 @@ const CourseDetails: TOC<CourseDetailsSignature> = <template>
 
       <div class="units">
         {{#each lesson.exercises as |ex|}}
-          <ExerciseTeaser @exercise={{asExercise ex}} />
+          <ExerciseTeaser @exercise={{ex}} />
         {{/each}}
       </div>
     {{/each}}

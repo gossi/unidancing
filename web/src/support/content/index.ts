@@ -11,4 +11,4 @@ export type { RawResource } from './-builders';
 export { defineContentSchema } from './-schemas';
 export { Store, drainContentRequests, setServerContentSource } from './-store';
 export type { ContentSource } from './-store';
-export type { LinkItem, Maybe } from './-types';
+export type { LinkItem } from './-types';
